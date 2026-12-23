@@ -93,6 +93,15 @@ h1,h2,h3,p{margin:0;font-weight:inherit}
 .fin{position:absolute;left:400px;width:800px;top:262px;text-align:center}
 .fin h2{font-size:84px;line-height:1.35;color:#201060}
 .fin p{color:#201060;font-size:30px;font-weight:700;line-height:1.45}
+/* ---------- เลือกเวลานัด ---------- */
+.mg{position:absolute;left:60px;top:200px;width:960px;display:grid;grid-template-columns:150px repeat(5,1fr);grid-auto-rows:77px;gap:8px}
+.mg b,.mg i{display:grid;place-items:center;font-style:normal;font-weight:700;color:#201060;font-size:25px}.mg i{font-size:23px;color:#1466c7}.mg b{align-self:end;height:40px}
+.mg button{border:3px solid #b5dff5;font-size:32px;font-weight:800;background:#fff;color:#201060;transition:background .4s}
+.mg button.sel{outline:6px solid #201060;outline-offset:-1px}
+.mr{position:absolute;left:1070px;top:212px;width:465px}.mr h3{font-size:27px;color:#201060;font-weight:700;margin-bottom:14px}
+.mr div{background:#fff;color:#201060;padding:16px 20px;margin-bottom:16px;font-weight:700;font-size:30px;line-height:1.35;box-shadow:8px 8px 0 #00b0f0}.mr div:first-of-type{background:#201060;color:#fff}.mr small{display:block;font-size:22px;font-weight:600;color:#1466c7}.mr div:first-of-type small{color:#7fd6f7}
+.pg5{display:grid;grid-template-columns:52px repeat(5,1fr);gap:6px}.pg5 b,.pg5 i{display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700}
+.pg5 button{border:0;background:#fff;min-height:46px;font-size:20px;font-weight:800;color:#201060}.pg5 button[aria-pressed=true]{background:#201060;color:#7fd6f7}
 /* ---------- มือถือ ---------- */
 .ph{position:relative;height:100%;background:#00b0f0;overflow:hidden;user-select:none;-webkit-user-select:none;display:flex;flex-direction:column}
 .ph .hd{flex:none;height:74px;background:repeating-conic-gradient(from 4deg at 80% 50%,#2c1f7d 0 7deg,#201060 7deg 15deg);clip-path:polygon(0 0,100% 0,100% 78%,0 100%);display:flex;justify-content:space-between;align-items:center;padding:0 16px 14px;color:#fff;font-size:17px}
@@ -2467,6 +2476,9 @@ const GROUPS=[['cfo','CFO','#1466c7'],['food','Food Solutions','#00a3e0'],['ssi'
 const TOPICS=['เขียน prompt','ทำสไลด์และเอกสาร','วิเคราะห์ Excel','ทำ dashboard','ทำงานอัตโนมัติ','สร้างแอป','รู้งานหน้างานจริง','เล่าเรื่องให้เข้าใจง่าย'];
 const HELLO=['ดีใจที่ได้รู้จัก','ติดเรื่อง AI ทักมาได้เลย','ขอเรียนรู้จากคุณหน่อยนะ','ไว้ลองทำอะไรด้วยกัน'];
 const WALL=['พร้อมเป็นที่พึ่งเรื่อง AI ให้ทีมแล้ว','จะเริ่มจากงานเล็ก ๆ 1 เรื่องก่อน','ฝากตัวด้วยนะทุกคน มาโตไปด้วยกัน'];
+/* นัด Community: แก้วันและเวลาเริ่มได้ตรงนี้ (ช่วงละ 30 นาที) */
+const DAYS=['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์'],DS=['จ.','อ.','พ.','พฤ.','ศ.'],TIMES=['09:00','10:00','11:00','13:00','14:00','15:00','16:00'];
+const span=t=>TIMES[t]+'–'+TIMES[t].slice(0,3)+'30',slotName=k=>{const[d,t]=k.split('-');return'วัน'+DAYS[d]+' '+span(t)},slotsOf=p=>String(p?.mt||'').split(',').filter(k=>/^[0-4]-[0-6]$/.test(k));
 const PAINS=['รวมไฟล์ Excel จากหลายทีม','ทำรายงานรูปแบบเดิมทุกเดือน','พิมพ์ข้อมูลจาก PDF ลงระบบ','ตอบคำถามเดิมซ้ำ ๆ','สรุปประชุม','ตามงานทางอีเมล'];
 const norm=t=>String(t||'').toLowerCase().replace(/\s+/g,'');
 const grp=id=>GROUPS.find(g=>g[0]===id)||GROUPS[5];
@@ -2555,7 +2567,7 @@ function phone(el,net,opt={}){
   ({c1:()=>idle('พร้อมแล้ว','แตะฮีโร่ให้กระโดดบนจอใหญ่'),
    c2i:()=>idle('ตอนที่ 2<br>เจอคู่หู','เตรียมนิ้วให้พร้อม','var(--g)'),c2,c2e:()=>idle('จบตอนที่ 2','เปิดหน้านี้ทิ้งไว้ เดี๋ยวเจอกันตอนต่อไป','var(--g)'),
    c3i:()=>idle('ตอนที่ 3<br>ศัตรูตัวเดียวกัน','นึกถึงงานซ้ำที่น่าเบื่อที่สุดของคุณ','var(--o)'),c3,c3e:()=>idle('จบตอนที่ 3','เปิดหน้านี้ทิ้งไว้ เดี๋ยวเจอกันตอนสุดท้าย','var(--o)'),
-   c4i:()=>idle('ตอนสุดท้าย<br>ส่งต่อพลัง','พลังจะวิ่งผ่านทุกคน เตรียมรับ'),c4,c4h,fin,wall}[P]||(()=>idle('รอสักครู่','')))()}
+   c4i:()=>idle('ตอนสุดท้าย<br>ส่งต่อพลัง','พลังจะวิ่งผ่านทุกคน เตรียมรับ'),c4,c4h,fin,wall,meet,meete}[P]||(()=>idle('รอสักครู่','')))()}
  /* ปุ่มกดค้าง */
  const holdBtn=t=>`<button class="hold" aria-label="กดค้างไว้"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="${burst(100,100,92,11,1,2)}" fill="#00b0f0" stroke="#fff" stroke-width="7"/></svg><span class="t">${t}</span></button>`;
  const bindHold=()=>{const b=$('.hold');const up=()=>{b.classList.remove('dn');setHold(false)};b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}b.classList.add('dn');Snd.on();Snd.tap();setHold(true)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=up;b.oncontextmenu=e=>e.preventDefault()};
@@ -2591,6 +2603,12 @@ function phone(el,net,opt={}){
    all('.chips button').forEach(b=>b.onclick=()=>{$('#cmt').value=b.textContent;Snd.tap()});$('#send').onclick=()=>{const t=$('#cmt').value.replace(/\s+/g,' ').trim();if(!t)return $('.err').textContent='พิมพ์สักนิดก่อนนะ';save({cmt:t,ct:net.now()});Snd.pop();buzz(60);done()}};
   const done=()=>{view(`<h2 class="t">ขึ้นจอแล้ว</h2><div class="say">${esc(me.cmt)}</div><button class="ico" id="edit" style="align-self:center">แก้ข้อความ</button><p style="margin-top:14px">คนที่คุณต่อติดวันนี้</p><div data-l style="display:grid;gap:10px"></div>`,'var(--g)');$('#edit').onclick=form;buddies()};
   buzz([60,40,60]);me.cmt?done():form()}
+ /* นัด Community: แตะได้หลายช่วง บันทึกให้อัตโนมัติ */
+ function meet(){const pickd=new Set(slotsOf(me));let q=0;buzz([60,40,60]);
+  view(`<h2 class="t">เจอกันช่วงไหนดี</h2><p>30 นาที ทุก 2 สัปดาห์<br>แตะทุกช่วงที่คุณสะดวก</p><div class="pg5"><span></span>${DS.map(d=>`<b>${d}</b>`).join('')}${TIMES.map((t,j)=>`<i>${t}</i>`+DAYS.map((d,i)=>`<button type="button" data-s="${i}-${j}" aria-label="วัน${d} ${span(j)}" aria-pressed="${pickd.has(i+'-'+j)}">${pickd.has(i+'-'+j)?'✓':''}</button>`).join('')).join('')}</div><p data-n aria-live="polite"></p>`,'var(--b)');
+  const cnt=()=>$('[data-n]').textContent=pickd.size?'เลือกแล้ว '+pickd.size+' ช่วง บันทึกให้แล้ว':'ยิ่งเลือกหลายช่วง ยิ่งหาเวลาตรงกันง่าย';cnt();
+  all('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s,on=!pickd.has(k);on?pickd.add(k):pickd.delete(k);b.setAttribute('aria-pressed',on);b.textContent=on?'✓':'';me.mt=[...pickd].join(',');Snd.on();Snd.tap();buzz(15);cnt();clearTimeout(q);q=setTimeout(()=>net.update('players/'+pid,{mt:me.mt}),250)})}
+ function meete(){const k=st.slot||'',ok=slotsOf(me).includes(k);Snd.win();buzz([80,60,200]);view(`<h2 class="t">นัดกันแล้ว</h2><div class="say" style="font-size:24px;line-height:1.5">${k?esc(slotName(k)):''}<br><small style="font-size:16px">30 นาที ทุก 2 สัปดาห์</small></div><p>${ok?'ตรงกับเวลาที่คุณเลือก แล้วเจอกันนะ':'มาได้ครั้งไหน แวะมาเจอกันนะ'}</p><p style="margin-top:14px">คนที่คุณต่อติดวันนี้</p><div data-l style="display:grid;gap:10px"></div>`,'var(--g)');buddies()}
  net.on('state',s=>{if(st&&s&&st.run!==s.run&&me){me=null;cur='';net.get('players/'+pid).then(p=>{if(p?.n){me=p;show()}else s1()})}st=s;show()});
  net.get('players/'+pid).then(p=>{if(p&&p.n){me={same:{},...p};net.alive(pid);show()}else s1()}).catch(()=>{view('<h2 class="t">เข้าห้องไม่ได้</h2><p>แจ้งผู้จัดให้ตรวจการตั้งค่าฐานข้อมูล</p>','var(--o)','ctr')})}
 
@@ -2601,12 +2619,12 @@ function host(el,net,opt={}){
  const ro=new ResizeObserver(()=>{const w=el.clientWidth,h=el.clientHeight,s=Math.min(w/1600,h/900)||1;stage.style.transform=`translate(${(w-1600*s)/2}px,${(h-900*s)/2}px) scale(${s})`});ro.observe(el);
  let musOn=true,wp=0,wt=0,wsig='',wn=0;Music.start();
  let st=null,ps={},G={},E={},S={},V={},nodes={},prev={},charge=0,busy=false,holdT={},free={},tried={},skip={},pos={},painSig='',order=[];
- const flow=['c1','c2i','c2','c2e','c3i','c3','c3e','c4i','c4','c4h','fin','wall'];
+ const flow=['c1','c2i','c2','c2e','c3i','c3','c3e','c4i','c4','c4h','fin','wall','meet','meete'];let mpick='';
  const list=()=>Object.entries(ps).filter(([,p])=>p&&p.n),act=()=>list().filter(([,p])=>!p.off).map(([i])=>i);
  const edge=(a,b,k)=>{if(a===b)return;const key=a<b?a+'|'+b:b+'|'+a;if(E[key])return;E[key]=k;net.set('edges/'+key,k)};
  const linkedTo=(a,b)=>!!E[a<b?a+'|'+b:b+'|'+a];
- const setSt=ph=>{st={run:st?.run||String(net.now()),id:String(net.now()),ph,t:net.now()};net.set('state',st);ui()};
- function next(){Snd.on();if(busy||st.ph==='wall'||st.ph==='c1'&&list().length<2)return;const i=flow.indexOf(st.ph);go(flow[i+1])}
+ const setSt=ph=>{st={run:st?.run||String(net.now()),id:String(net.now()),ph,t:net.now()};if(ph==='meete')Object.assign(st,{slot:mbest()});net.set('state',st);ui()};
+ function next(){Snd.on();if(busy||st.ph==='meete'||st.ph==='meet'&&!mbest()||st.ph==='c1'&&list().length<2)return;const i=flow.indexOf(st.ph);go(flow[i+1])}
  function go(ph){Snd.page();if(ph==='c2')match();if(ph==='c3e')painEdges();if(ph==='c4'){V={};S={};net.set('visited',null);net.set('sparks',null);net.set('pass',null)}if(ph==='c4h')charge=0;if(ph==='fin')ending();setSt(ph);if(ph==='c4')ignite()}
  /* จับคู่: ให้ตรงกับรับ และข้ามกลุ่มงาน */
  const fitS=(a,b)=>{const p=ps[a],q=ps[b];return(p.give===q.need?3:0)+(q.give===p.need?3:0)+(p.g!==q.g?4:0)};
@@ -2639,11 +2657,11 @@ function host(el,net,opt={}){
  function scene(P){const N='#201060',N2='#2c1f7d',C='#00b0f0',W='#eaf6fd';let h='';
   if(P==='c1')h=poly('0,0 1600,0 1600,900 0,900',N)+rays(1270,250,N2)+poly('0,612 1600,590 1600,900 0,900',W)+poly('0,612 1600,590 1600,606 0,630',C)+hero('a',1265,34,588);
   else if(/i$/.test(P))h=poly('0,0 1600,0 1600,900 0,900','#fff')+rays(1330,430,W,22)+poly('0,0 1330,0 1030,900 0,900',N)+poly('1330,0 1356,0 1056,900 1030,900',C)+(P==='c2i'?hero('c',1330,248,610):P==='c3i'?hero('a',1300,270,560):HB('b',735,330,2.45));
-  else if(P==='fin')h=poly('0,0 1600,0 1600,900 0,900',N)+rays(800,440,N2,30);
+  else if(P==='fin'||P==='meete')h=poly('0,0 1600,0 1600,900 0,900',N)+rays(800,440,N2,30);
   else h=poly('0,0 1600,0 1600,900 0,900',P==='c4h'?'#cfeefb':W)+rays(800,520,'#fff',28)+`<clipPath id="hd"><path d="M0 0H1600V150L0 168Z"/></clipPath><g clip-path="url(#hd)">${poly('0,0 1600,0 1600,170 0,170',N)}${rays(1250,60,N2)}</g>`+poly('0,168 1600,150 1600,160 0,182',C);
   bg.innerHTML=h}
  const mini=()=>opt.qr?`<div class="mini"><div class="qr box">${opt.qr}</div><p style="background:#201060;color:#fff;margin-top:10px">เพิ่งมา สแกนเลย</p></div>`:'';
- const btn=(t,a='')=>(EMBED&&/^(c[123]e?|wall)$/.test(st.ph)?t='กลับไป Slide':0,'')+`<div class="ctl ${/i$/.test(st.ph)?'lft':''}"><button class="ico" data-mus>${musOn?'เพลง: เปิด':'เพลง: ปิด'}</button><button class="ico" data-mute>เสียง</button>${EMBED?'':'<button class="ico" data-full>เต็มจอ</button>'}${a}${t?`<button class="cloud" data-next>${t}</button>`:''}</div>`;
+ const btn=(t,a='')=>(EMBED&&/^(c[123]e?|meete)$/.test(st.ph)?t='กลับไป Slide':0,'')+`<div class="ctl ${/i$/.test(st.ph)?'lft':''}"><button class="ico" data-mus>${musOn?'เพลง: เปิด':'เพลง: ปิด'}</button><button class="ico" data-mute>เสียง</button>${EMBED?'':'<button class="ico" data-full>เต็มจอ</button>'}${a}${t?`<button class="cloud" data-next>${t}</button>`:''}</div>`;
  const spl=(ep,t,s,steps)=>`<div class="spl"><p class="ep hand">${ep}</p><h2 class="t">${t}</h2><p class="big">${s}</p><div class="steps">${steps.map((x,i)=>`<div class="box"><b class="hand">${i+1}</b>${x}</div>`).join('')}</div></div>`+mini();
  const head=(t,n)=>`<div class="tl"><h2 class="t">${t}</h2><p class="n">${n}</p></div>`,ctr=l=>`<div class="cntr"><div class="t" data-c></div><p class="n">${l}</p></div>`;
  let uiAt=0;
@@ -2657,21 +2675,30 @@ function host(el,net,opt={}){
   if(P==='c4')h=head('ส่งต่อพลัง','ใครได้รับ รีบส่งต่อเลย')+ctr('คนที่พลังไปถึง')+btn('','<button class="ico" data-skip>ข้าม</button>');
   if(P==='c4h')h=head('กดค้างพร้อมกัน','ทั้งห้อง ห้ามปล่อย')+ctr('คนที่กดอยู่')+'<div class="meter box"><i></i></div>'+btn('','<button class="ico" data-skip>ข้าม</button>');
   if(P==='fin'){const pains=clusters().length;h=`<div class="fin"><h2 class="t">ต่อกันติด<br>ทั้งทีม</h2><p>${list().length} ฮีโร่ · ${Object.keys(E).length} เส้นเชื่อม · ${pains} โจทย์</p></div>`+btn('ฝากคำถึงทีม');Snd.win()}
-  if(P==='wall'){wp=0;wt=net.now();wsig='';h=head('เสียงจาก Avenger++','พิมพ์ความในใจของคุณบนมือถือ')+ctr('ข้อความจากทีม')+'<div data-w></div>'+btn('','<button class="ico" data-again>เล่นใหม่</button>'+(opt.room?'<button class="ico" data-csv>ดาวน์โหลดผล</button><button class="ico" data-wipe>ลบข้อมูลเกม</button>':''))}
-  Music.set({c1:'hero',c2:'groove',c3:'sneak',c4:'rush',c4h:'rush',fin:'win',wall:'win'}[P]||(/i$/.test(P)?'soft':null));
+  if(P==='wall'){wp=0;wt=net.now();wsig='';h=head('เสียงจาก Avenger++','พิมพ์ความในใจของคุณบนมือถือ')+ctr('ข้อความจากทีม')+'<div data-w></div>'+btn('เลือกเวลานัดเจอกัน')}
+  const X='<button class="ico" data-again>เล่นใหม่</button>'+(opt.room?'<button class="ico" data-csv>ดาวน์โหลดผล</button><button class="ico" data-wipe>ลบข้อมูลเกม</button>':'');
+  if(P==='meet')h=head('เจอกันช่วงไหนดี','30 นาที ทุก 2 สัปดาห์ · แตะทุกช่วงที่คุณสะดวก')+ctr('คนที่เลือกแล้ว')+'<div class="mg" data-m></div><div class="mr" data-r></div>'+btn('สรุปเวลานี้');
+  if(P==='meete'){const k=st.slot||'',n=list().filter(([,p])=>slotsOf(p).includes(k)).length,all=list().filter(([,p])=>slotsOf(p).length).length,[d,t]=k.split('-');h=`<div class="fin" style="top:246px"><p style="font-size:25px">AI Avenger++ Community</p><h2 class="t" style="font-size:74px;line-height:1.3">วัน${DAYS[d]||''}<br>${k?span(t):''}</h2><p>30 นาที ทุก 2 สัปดาห์<br>สะดวกตรงกัน ${n} จาก ${all} คน</p></div>`+btn('','<button class="ico" data-re>เลือกเวลาใหม่</button>'+X);Snd.win()}
+  Music.set({c1:'hero',c2:'groove',c3:'sneak',c4:'rush',c4h:'rush',fin:'win',wall:'win',meet:'groove',meete:'win'}[P]||(/i$/.test(P)?'soft':null));
   hud.innerHTML=h;painSig='';const on=(q,f)=>{const b=hud.querySelector(q);if(b)b.onclick=f};
-  on('[data-next]',step);on('[data-skip]',()=>next());on('[data-mus]',e=>{Snd.on();musOn=Music.toggle();e.target.textContent=musOn?'เพลง: เปิด':'เพลง: ปิด'});on('[data-mute]',e=>e.target.textContent=Snd.toggle()?'ปิดเสียงอยู่':'เสียง');on('[data-full]',()=>{Snd.on();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()?.catch(()=>{})}catch{}});
+  on('[data-next]',step);on('[data-skip]',()=>next());on('[data-re]',()=>go('meet'));on('[data-mus]',e=>{Snd.on();musOn=Music.toggle();e.target.textContent=musOn?'เพลง: เปิด':'เพลง: ปิด'});on('[data-mute]',e=>e.target.textContent=Snd.toggle()?'ปิดเสียงอยู่':'เสียง');on('[data-full]',()=>{Snd.on();try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()?.catch(()=>{})}catch{}});
   on('[data-copy]',async e=>{try{await navigator.clipboard.writeText(opt.copy);e.target.textContent='คัดลอกแล้ว'}catch{e.target.textContent=opt.copy}});
-  on('[data-again]',()=>{['groups','buddy','edges','sparks','visited','pass','pains','end'].forEach(k=>net.set(k,null));list().forEach(([i])=>net.update('players/'+i,{msg:null,pain:null,same:null,hold:false,hide:null,cmt:null,ct:null,chide:null}));G={};E={};S={};V={};prev={};wn=0;opt.reset?.();st=null;setTimeout(()=>setSt('c1'),250)});
-  on('[data-csv]',()=>{const q=s=>'"'+String(s??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',R=[['ชื่อเล่น','กลุ่มงาน','ช่วยเรื่อง','อยากให้ช่วยเรื่อง','งานซ้ำที่อยากแก้','คนที่เจอเหมือนกัน','คู่หู','ความในใจ']];list().forEach(([i,p])=>R.push([p.n,grp(p.g)[1],TOPICS[p.give],TOPICS[p.need],p.pain||'',list().filter(([,x])=>x.same?.[i]).map(([,x])=>x.n).join(', '),Object.entries(E).filter(([k,w])=>w==='buddy'&&k.split('|').includes(i)).map(([k])=>ps[k.split('|').find(x=>x!==i)]?.n).join(', '),p.cmt||'']));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='AI_Avenger_connections.csv';a.click()});
+  on('[data-again]',()=>{['groups','buddy','edges','sparks','visited','pass','pains','end'].forEach(k=>net.set(k,null));list().forEach(([i])=>net.update('players/'+i,{msg:null,pain:null,same:null,hold:false,hide:null,cmt:null,ct:null,chide:null,mt:null}));mpick='';G={};E={};S={};V={};prev={};wn=0;opt.reset?.();st=null;setTimeout(()=>setSt('c1'),250)});
+  on('[data-csv]',()=>{const q=s=>'"'+String(s??'').replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"',R=[['ชื่อเล่น','กลุ่มงาน','ช่วยเรื่อง','อยากให้ช่วยเรื่อง','งานซ้ำที่อยากแก้','คนที่เจอเหมือนกัน','คู่หู','ความในใจ','ช่วงเวลาที่สะดวก']];list().forEach(([i,p])=>R.push([p.n,grp(p.g)[1],TOPICS[p.give],TOPICS[p.need],p.pain||'',list().filter(([,x])=>x.same?.[i]).map(([,x])=>x.n).join(', '),Object.entries(E).filter(([k,w])=>w==='buddy'&&k.split('|').includes(i)).map(([k])=>ps[k.split('|').find(x=>x!==i)]?.n).join(', '),p.cmt||'',slotsOf(p).sort().map(slotName).join(', ')]));if(st.slot)R.push([],['เวลานัด Community',slotName(st.slot)]);const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));a.download='AI_Avenger_connections.csv';a.click()});
   on('[data-wipe]',e=>{const b=e.target;if(b.dataset.ok){['players','groups','buddy','edges','sparks','visited','pass','pains','end'].forEach(k=>net.set(k,null));b.textContent='ลบแล้ว'}else{b.dataset.ok=1;b.textContent='กดอีกครั้งเพื่อลบ'}});
   place();hudC()}
  function hudC(){const c=hud.querySelector('[data-c]');if(!c)return;const P=st.ph,g=Object.values(G);
-  if(P[1]==='2')c.textContent=g.filter(x=>x.ok).length+'/'+g.length;if(P[1]==='3'){c.textContent=clusters().filter(x=>x.who.length>1).length;pains()}if(P==='wall')wallUI(1);if(P==='c4')c.textContent=Object.keys(V).filter(i=>ps[i]).length+'/'+act().length}
+  if(P[1]==='2')c.textContent=g.filter(x=>x.ok).length+'/'+g.length;if(P[1]==='3'){c.textContent=clusters().filter(x=>x.who.length>1).length;pains()}if(P==='wall')wallUI(1);if(P==='meet')meetUI();if(P==='c4')c.textContent=Object.keys(V).filter(i=>ps[i]).length+'/'+act().length}
+ /* ตารางเวลาสด: สีเข้ม = คนสะดวกมาก คลิกช่องเพื่อเลือกเวลาเองได้ */
+ const tally=()=>{const c={};list().forEach(([,p])=>slotsOf(p).forEach(k=>c[k]=(c[k]||0)+1));return c},ranked=c=>Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b)),mbest=()=>mpick||ranked(tally())[0]||'';
+ function meetUI(){const box=hud.querySelector('[data-m]');if(!box)return;const c=tally(),R=ranked(c),mx=c[R[0]]||1,all=list().filter(([,p])=>slotsOf(p).length).length,sel=mbest();hud.querySelector('[data-c]').textContent=all+'/'+act().length;
+  if(!box.firstChild){box.innerHTML='<b></b>'+DAYS.map(d=>`<b>${d}</b>`).join('')+TIMES.map((t,j)=>`<i>${t}</i>`+DAYS.map((d,i)=>`<button class="hit" data-k="${i}-${j}" aria-label="วัน${d} ${span(j)}"></button>`).join('')).join('');box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{mpick=mpick===b.dataset.k?'':b.dataset.k;Snd.tap();b.blur();meetUI()})}
+  box.querySelectorAll('[data-k]').forEach(b=>{const n=c[b.dataset.k]||0,z=n/mx;b.textContent=n||'';b.style.background=!n?'#fff':z>.85?'#1466c7':z>.6?'#00b0f0':z>.35?'#7fd6f7':'#c9ebfb';b.style.color=z>.85?'#fff':'#201060';b.classList.toggle('sel',b.dataset.k===sel)});
+  const T=mpick?[mpick,...R.filter(k=>k!==mpick)]:R;hud.querySelector('[data-r]').innerHTML=R.length?`<h3>${mpick?'ช่วงที่เลือกไว้':'สะดวกตรงกันมากที่สุด'}</h3>`+T.slice(0,3).map(k=>`<div>${slotName(k)}<small>สะดวก ${c[k]||0} จาก ${all} คน</small></div>`).join(''):'<h3>รอคนแรกเลือกเวลา</h3>'}
  /* กำแพงข้อความ: หน้าละ 12 ใบ ข้อความใหม่ขึ้นก่อน แล้วหมุนหน้าเอง */
  function wallUI(fresh){const A=list().filter(([,p])=>p.cmt&&!p.chide).sort((a,b)=>(a[1].ct||0)-(b[1].ct||0)),box=hud.querySelector('[data-w]'),c=hud.querySelector('[data-c]');if(!box)return;const pages=Math.max(1,Math.ceil(A.length/12)),n=net.now();c.textContent=A.length;
   if(A.length>wn){wp=pages-1;wt=n;if(wn||A.length<3)Snd.pop()}else if(!fresh&&pages>1&&n-wt>7000){wp=(wp+1)%pages;wt=n}wn=A.length;wp=Math.min(wp,pages-1);
-  const V=A.slice(wp*12,wp*12+12),sg=wp+'/'+pages+JSON.stringify(V.map(([i,p])=>[i,p.cmt]));if(sg===wsig)return;const old=new Set([...box.querySelectorAll('[data-i]')].map(d=>d.dataset.i));wsig=sg;
+  const z0=Math.min(wp*12,Math.max(0,A.length-12)),V=A.slice(z0,z0+12),sg=wp+'/'+pages+JSON.stringify(V.map(([i,p])=>[i,p.cmt]));if(sg===wsig)return;const old=new Set([...box.querySelectorAll('[data-i]')].map(d=>d.dataset.i));wsig=sg;
   box.innerHTML=V.map(([i,p],k)=>`<div class="wc box hit ${old.has(i)?'':'nw'}" data-i="${esc(i)}" title="ดับเบิลคลิกเพื่อซ่อน" style="left:${48+(k%4)*380}px;top:${206+(k/4|0)*198}px">${face(p)}<div><b>${esc(p.n)}</b><p style="font-size:${p.cmt.length>55?21:p.cmt.length>34?24:28}px">${esc(p.cmt)}</p></div></div>`).join('')+(pages>1?`<p class="pgs">${wp+1} / ${pages}</p>`:'')+(A.length?'':'<p class="wait">รอข้อความแรกจากทีม</p>');
   box.querySelectorAll('[data-i]').forEach(d=>d.ondblclick=()=>net.set('players/'+d.dataset.i+'/chide',1))}
  /* ตอนที่ 3 บนจอ */
@@ -2690,8 +2717,8 @@ function host(el,net,opt={}){
   else if(P[1]==='3'&&showCrew){const f=grid(n,Math.max(n,1),40,1040,806,0),s=clamp(1500/Math.max(n,1)/100,.42,.85);const two=n>24,g2=grid(n,Math.ceil(n/2)||1,40,1040,772,56);order.forEach((i,k)=>{const p=ps[i],on=p.pain||Object.keys(p.same||{}).length;at[i]=[...(two?g2(k):f(k)),two?.58:s,on?'':'dim']})}
   else if(P==='c4'||P==='c4h'){const per=n<=12?5:n<=24?7:n<=36?9:10,rows=Math.ceil(n/per)||1,s=Math.min(1.45,655/(rows*118+4)),f=grid(n,per,800-per*52*s,800+per*52*s,520-(rows-1)*59*s,118*s);order.forEach((i,k)=>{const r=k/per|0,q=f(k);if(r%2&&(r+1)*per<=n)q[0]+=26*s;if(r%2===0&&(r+1)*per<=n)q[0]-=26*s;const hot=P==='c4'&&Object.values(S).some(x=>x.at===i);at[i]=[...q,s*(hot?1.12:1),P==='c4h'?(ps[i].hold?'':'dim'):hot?'hot':V[i]?'':'dim']});
    if(P==='c4')Object.values(S).forEach(x=>{const a=at[x.at],b=at[x.f];if(a)svg+=`<path d="${burst(a[0],a[1],96*s,12,1,4)}" fill="#00b0f0" stroke="#201060" stroke-width="6"/>`;if(a&&b)svg+=`<path d="M${b[0]} ${b[1]}L${a[0]} ${a[1]}" stroke="#201060" stroke-width="16" stroke-linecap="round"/><path d="M${b[0]} ${b[1]}L${a[0]} ${a[1]}" stroke="#00b0f0" stroke-width="8" stroke-linecap="round"/>`})}
-  else if(P==='fin'){const s=n>40?.62:n>30?.74:n>20?.9:1.1;const N=720,pts=[];let tot=0,pr;for(let k=0;k<=N;k++){const a=k/N*6.2832-1.5708,q=[800+Math.cos(a)*700,440+Math.sin(a)*352];if(pr)tot+=Math.hypot(q[0]-pr[0],q[1]-pr[1]);pts.push([...q,tot]);pr=q}order.forEach((i,k)=>{const t=tot*k/n,q=pts.find(z=>z[2]>=t);at[i]=[q[0],q[1],s]});
-   Object.entries(E).forEach(([k,w])=>{const[a,b]=k.split('|').map(i=>at[i]);if(a&&b)svg+=`<path d="M${a[0]} ${a[1]}Q800 440 ${b[0]} ${b[1]}" fill="none" stroke="${{buddy:'#00b0f0',pain:'#5c7be0',spark:'#d2effc'}[w]||'#fff'}" stroke-width="${w==='buddy'?7:4}" opacity=".9"/>`});svg+=`<path d="${burst(800,440,268,13,1.6,3)}" fill="#fff" stroke="#00b0f0" stroke-width="12" stroke-linejoin="miter"/>`}
+  else if(P==='fin'||P==='meete'){const s=n>40?.62:n>30?.74:n>20?.9:1.1;const mt=P==='meete',cy=mt?402:440,ry=mt?308:352,N=720,pts=[];let tot=0,pr;for(let k=0;k<=N;k++){const a=k/N*6.2832-1.5708,q=[800+Math.cos(a)*700,cy+Math.sin(a)*ry];if(pr)tot+=Math.hypot(q[0]-pr[0],q[1]-pr[1]);pts.push([...q,tot]);pr=q}order.forEach((i,k)=>{const t=tot*k/n,q=pts.find(z=>z[2]>=t);at[i]=[q[0],q[1],s]});
+   Object.entries(E).forEach(([k,w])=>{const[a,b]=k.split('|').map(i=>at[i]);if(a&&b)svg+=`<path d="M${a[0]} ${a[1]}Q800 ${cy} ${b[0]} ${b[1]}" fill="none" stroke="${{buddy:'#00b0f0',pain:'#5c7be0',spark:'#d2effc'}[w]||'#fff'}" stroke-width="${w==='buddy'?7:4}" opacity=".9"/>`});svg+=`<path d="${burst(800,cy,mt?238:268,13,mt?1.75:1.6,3)}" fill="#fff" stroke="#00b0f0" stroke-width="12" stroke-linejoin="miter"/>`}
   ln.innerHTML=svg;pos=at;
   for(const i in nodes)if(!ps[i]){nodes[i].remove();delete nodes[i]}
   order.forEach(i=>{const p=ps[i],a=at[i];let d=nodes[i];const sg=JSON.stringify([p.h,p.g,p.n]);if(!d){d=nodes[i]=document.createElement('div');d.style.transform=`translate(${200+rnd(1200)}px,-160px)`;crew.append(d);d.getBoundingClientRect()}
@@ -2705,7 +2732,7 @@ function host(el,net,opt={}){
  const fail=()=>{hud.innerHTML='<div class="spl"><h2 class="t" style="color:#fff">เชื่อมต่อไม่ได้</h2><p class="big" style="color:#111">ตรวจ Rules ของ Firebase ว่าเปิดส่วน avteam แล้ว</p></div>'};
  let last=net.now();const loop=setInterval(()=>{if(!el.isConnected)return clearInterval(loop);const n=net.now(),dt=n-last;last=n;if(!st)return;if(st.ph==='c2')tickC2(n);if(st.ph==='c4')tickC4(n);if(st.ph==='c4h')tickH(n,dt);if(st.ph==='wall')wallUI()},200);
  /* ลูกศรขวา = ขั้นถัดไปเสมอ เมื่อจบตอนจะกลับไป Slide เอง */
- const step=()=>{if(!st)return;Snd.on();const p=st.ph;if(p==='wall'&&!EMBED)return;if((p==='c4'||p==='c4h')&&act().length&&Date.now()-uiAt<4000)return;if(p==='wall'){tell2({t:'back'});return}if(EMBED&&/^c[123]e?$/.test(p)){if(p==='c2'||p==='c3')go(p+'e');tell2({t:'back'});return}next()};
+ const step=()=>{if(!st)return;Snd.on();const p=st.ph;if((p==='c4'||p==='c4h'||p==='meet'&&mbest())&&act().length&&Date.now()-uiAt<4000)return;if(p==='meete'||p==='meet'&&!mbest()){tell2({t:'back'});return}if(EMBED&&/^c[123]e?$/.test(p)){if(p==='c2'||p==='c3')go(p+'e');tell2({t:'back'});return}next()};
  addEventListener('keydown',e=>{const t=e.target.tagName;if(t==='INPUT'||t==='TEXTAREA'||(!EMBED&&t==='BUTTON'))return;if(['Space','ArrowRight','PageDown'].includes(e.code)){e.preventDefault();step()}else if(EMBED&&['ArrowLeft','PageUp'].includes(e.code)){e.preventDefault();tell2({t:'prev'})}});
  if(EMBED){tell2({t:'room',room:opt.room||''});addEventListener('message',e=>{if(e.source!==parent||!e.data)return;if(e.data.av==='enter'&&st){const g=['c1','c2i','c3i','c4i'][(e.data.ch|0)-1];if(g&&flow.indexOf(st.ph)<flow.indexOf(g))go(g)}if(e.data.av==='key')step()})}
  Promise.all(['state','groups','edges','sparks','visited'].map(k=>net.get(k))).then(([s,g,e,k,v])=>{G=g||{};E=e||{};S=k||{};V=v||{};if(s&&s.ph&&!opt.fresh){st=s;ui()}else setSt('c1')}).catch(fail)}
@@ -2718,6 +2745,7 @@ function bots(net,n=33){const N='ใบเตย,ต้นกล้า,มะป
   if(ph==='c2')W((b,u)=>{const t=1200+rnd(11000);u(t,{hold:true});u(t+9000,{msg:pick(HELLO)})});if(ph==='c2e')W((b,u)=>u(0,{hold:false}));
   if(ph==='c3')W((b,u)=>{if(Math.random()<.45)u(1000+rnd(6000),{pain:pick(PN)});for(let k=0;k<2;k++)setTimeout(async()=>{const v=await net.get('pains'),L=Object.keys(v||{}).filter(x=>x!==b[0]);if(L.length&&ph==='c3')net.set('players/'+b[0]+'/same/'+L[Math.random()*Math.random()*L.length|0],1)},5000+rnd(12000))});
   if(ph==='c4h')W((b,u)=>u(600+rnd(3500),{hold:true}));if(ph==='fin')W((b,u)=>u(0,{hold:false}));if(ph==='wall')W((b,u)=>{const t=1500+rnd(16000);u(t,{cmt:pick([...WALL,'พร้อมช่วยเพื่อนทุก BU ทักมาได้เลย','อยากให้งานรายงานเสร็จเร็วขึ้นครึ่งหนึ่ง','ตื่นเต้นมาก ไม่เคยเขียนแอปเอง แต่จะลองดู','ถ้าเราทำได้ ทีมเราก็ทำได้','ขอเป็นคนแรกที่เพื่อนนึกถึงเรื่อง AI','มาทำให้เรื่องยากเป็นเรื่องง่ายกันเถอะ']),ct:Date.now()+t})})});
+ net.on('state',s=>{if(s?.ph==='meet')W((b,u)=>{const L=new Set(['2-5','3-4','1-1'].filter(()=>Math.random()<.6));for(let k=0;k<4;k++)L.add(rnd(5)+'-'+rnd(7));u(1200+rnd(14000),{mt:[...L].join(',')})})});
  const seen={};net.on('sparks',v=>{for(const k in v||{}){const s=v[k],id=k+s.t;if(seen[id]||!s.at.startsWith('bot'))continue;seen[id]=1;const o=Object.values(s.opt||{});if(o.length)setTimeout(()=>net.set('pass/'+k,{f:s.at,to:(o.find(x=>x.id==='me'&&Math.random()<.7)||pick(o)).id}),700+rnd(1300))}});
  return()=>{ph=''}}
 function demo(){app.innerHTML='<div class="demo"><div></div><div class="phw"><div></div></div></div>';const n=localNet(),d=app.firstChild,reset=bots(n);host(d.firstChild,n,{reset});phone(d.lastChild.firstChild,n,{fresh:true})}
