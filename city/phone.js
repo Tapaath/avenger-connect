@@ -12,8 +12,10 @@ export function phone(net){
 
  /* shaking: motion sensor where the phone allows it, tapping everywhere */
  let onShake=null,lastM=null;const motion=e=>{const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;if(lastM){const d=Math.abs(a.x-lastM[0])+Math.abs(a.y-lastM[1])+Math.abs(a.z-lastM[2]);if(d>9){shakeOn=1;onShake?.(Math.min(3,d/14))}}lastM=[a.x,a.y,a.z]};
- const sensor=async()=>{try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}addEventListener('devicemotion',motion)}catch(e){}};
+ let asked=0;const sensor=async()=>{if(asked)return;asked=1;try{if(typeof DeviceMotionEvent!=='undefined'&&DeviceMotionEvent.requestPermission){if(await DeviceMotionEvent.requestPermission()!=='granted')return}addEventListener('devicemotion',motion)}catch(e){}};
  if(typeof DeviceMotionEvent!=='undefined'&&!DeviceMotionEvent.requestPermission)addEventListener('devicemotion',motion);
+ // iPhones ask again on every visit, so ask at the first tap of a live session
+ document.addEventListener('click',()=>{if(S?.on&&me())sensor()});
 
  /* who are you */
  let pick=null,pb=null,q='';function join(){const names=Object.entries(M.roster).sort((a,b)=>a[1].localeCompare(b[1],'th'));
