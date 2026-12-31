@@ -1,5 +1,5 @@
 // การ์ดจักรวาล: the surprise card of the team that lands on its corner. Half of the deck helps, half of it hurts.
-// Kind of effect: s = stars from the bank (times the price unit), all = stars between this team and every other team, up = one station one size up or down, sh = the next toll is free, pos = back to the launch base
+// Kind of effect: s = stars from the bank (times the price unit), all = stars between this team and every other team, about one tile price in total, up = one station one size up or down, sh = the next toll is free, pos = back to the launch base
 import {el} from './ui.js';
 export const DECK={
  meteor:{g:1,t:'ฝนดาวตก',d:'ดาวร่วงลงมาเต็มยาน',s:3},
@@ -7,7 +7,7 @@ export const DECK={
  gift:{g:1,t:'ของฝากจากต่างดาว',d:'ทุกทีมแบ่งดาวให้ทีมนี้',all:1},
  ship:{g:1,t:'ยานขนส่งแวะมา',d:'ต่อเติมสถานีให้ฟรี 1 ขั้น',up:1},
  shield:{g:1,t:'เกราะพลังงาน',d:'ตกพิกัดทีมอื่นครั้งหน้า ไม่ต้องจ่ายค่าผ่านทาง',sh:1},
- storm:{g:0,t:'พายุสุริยะ',d:'แผงพลังงานพังไปหลายแผง',s:-2},
+ storm:{g:0,t:'พายุสุริยะ',d:'แผงพลังงานเสียหาย',s:-2},
  leak:{g:0,t:'ถังเชื้อเพลิงรั่ว',d:'ดาวไหลออกจากยาน',s:-1},
  park:{g:0,t:'ค่าจอดยาน',d:'จ่ายดาวให้ทุกทีม',all:-1},
  rock:{g:0,t:'อุกกาบาตชนสถานี',d:'สถานีของทีมเล็กลง 1 ขั้น',up:-1},

@@ -1,15 +1,15 @@
-// How to play, in moving pictures filmed from the game itself. The big screen shows all of them at once, phones swipe through them one by one.
+// How to play, in moving pictures filmed from the game itself. One picture at a time, on the big screen and on phones.
 import {el,stick} from './ui.js';import {ECON,TILES} from './data.js';
-const url=f=>new URL('a/'+f,import.meta.url).href;
+const url=f=>new URL('a/'+f,import.meta.url).href+new URL(import.meta.url).search;
 const STEPS=[['roll','ทอยแล้วเดิน','ทุกคนในทีมเขย่ามือถือให้เต็ม แล้วหุ่นเดินไปตามแต้ม'],['share','เล่าเรื่องได้ดาว','เล่าตามหัวข้อบนพิกัด ยิ่งเพื่อนอยากเอาไปใช้ ยิ่งได้ดาวเพิ่ม'],['claim','ยึดพิกัด สร้างสถานี','จ่ายดาวยึดพิกัดที่ยืนอยู่ แล้วจ่ายเพิ่มเพื่อสร้างสถานี'],['toll','ตกพิกัดทีมอื่นต้องจ่าย','สถานียิ่งใหญ่ ค่าผ่านทางยิ่งแพง ดาวเข้าทีมเจ้าของ'],['card','การ์ดจักรวาล','ตกมุมนี้ได้เปิดการ์ด 1 ใบ มีทั้งโชคดีและโชคร้าย'],['galaxy','แวะกาแล็กซี','โดนหักดาว แล้วหยุดทุกอย่าง 1 รอบ'],['hole','ดาวหมด เจอหลุมดำ','พิกัดและสถานีหายหมด เริ่มใหม่ที่ฐานปล่อย'],['win','พิกัดมากที่สุดชนะ','จบเกมนับพิกัดก่อน ถ้าเท่ากันดูดาวที่เหลือ']];
 const still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
 function clip(k){const v=el('video',{muted:true,loop:true,playsInline:true,preload:'none',poster:url(`how_${k}.jpg`),src:url(`how_${k}.mp4`),controls:still(),ariaHidden:'true'});for(const a of['muted','playsinline'])v.setAttribute(a,'');return v}
 // only the pictures in view are moving
 const watch=(root,at)=>{if(still())return;const o=new IntersectionObserver(L=>L.forEach(e=>e.isIntersecting?e.target.play().catch(()=>{}):e.target.pause()),{root:at,threshold:.55});root.querySelectorAll('video').forEach(v=>o.observe(v))};
 const card=([k,t,d],i)=>el('li',{data:{i}},clip(k),el('div',{},el('b',{},el('i',{},String(i+1)),t),el('p',{},d)));
-export function grid(){const g=el('ol.how',{},STEPS.map(card));requestAnimationFrame(()=>watch(g,null));return g}
-export function swipe(){const g=el('ol.how.sw',{},STEPS.map(card)),dots=el('div.dots',{},STEPS.map((_,i)=>el('button',{type:'button',ariaLabel:'ภาพที่ '+(i+1),onclick:()=>to(i)}))),nx=el('button.cta',{type:'button',onclick:()=>{const i=at();i<STEPS.length-1?to(i+1):nx.closest('dialog')?.close()}}),at=()=>Math.round(g.scrollLeft/Math.max(1,g.firstChild.offsetWidth+12)),to=i=>g.scrollTo({left:g.children[i].offsetLeft-g.firstChild.offsetLeft,behavior:still()?'auto':'smooth'}),mark=()=>{const i=at();[...dots.children].forEach((b,j)=>b.ariaPressed=String(i===j));nx.textContent=i<STEPS.length-1?'ถัดไป':'เข้าใจแล้ว'};
- g.addEventListener('scroll',mark,{passive:true});mark();requestAnimationFrame(()=>watch(g,g));return el('div.swb',{},g,dots,nx)}
+export function swipe(big){let cur=0,tm=0;const g=el('ol.how.sw',{},STEPS.map(card)),dots=el('div.dots',{},STEPS.map((_,i)=>el('button',{type:'button',ariaLabel:'ภาพที่ '+(i+1),onclick:()=>to(i)}))),nx=el('button.cta',{type:'button',onclick:()=>cur<STEPS.length-1?to(cur+1):nx.closest('dialog')?.close()}),pv=big?el('button',{type:'button',onclick:()=>to(cur-1)},'ย้อนกลับ'):null,at=()=>Math.round(g.scrollLeft/Math.max(1,g.firstChild.offsetWidth+12)),to=i=>{cur=i=Math.max(0,Math.min(STEPS.length-1,i));mark();g.scrollTo({left:g.children[i].offsetLeft-g.firstChild.offsetLeft,behavior:still()?'auto':'smooth'})},mark=()=>{const i=cur;[...dots.children].forEach((b,j)=>b.ariaPressed=String(i===j));nx.textContent=i<STEPS.length-1?'ถัดไป':big?'เริ่มเล่นได้เลย':'เข้าใจแล้ว';if(pv)pv.disabled=!i};
+ g.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(()=>{cur=at();mark()},150)},{passive:true});mark();requestAnimationFrame(()=>watch(g,g));if(!big)return el('div.swb',{},g,dots,nx);
+ const box=el('div.swb.bg',{tabIndex:-1,onkeydown:e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();to(cur+d)}}},g,el('div.navs',{},pv,dots,nx));requestAnimationFrame(()=>nx.focus());return box}
 // the exact numbers of this round
 export function numbers(r){const st=n=>el('b',{},n,stick('star'));return el('div.nums',{},
  el('p.aim',{},stick('flag'),'ทีมที่ยึดพิกัดได้มากที่สุดชนะ ถ้าเท่ากันดูดาวที่เหลือ'),
