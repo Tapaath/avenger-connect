@@ -1,9 +1,10 @@
 import {ZONES,TILES,TOPICS,BOTS,SAMPLES,DEF,isTopic} from './data.js';import {$,el,fill,preload,mmss,pic,stick,hash,uid,shuffle,ago,note,sfx,mem} from './ui.js';import {store,norm,FRESH} from './model.js';import {createWorld,wait} from './world.js';
-export async function host(net,{link='',demo=false,onDemo}={}){
+export async function host(net,{link='',demo=false,onDemo,exit}={}){
  document.body.className='host';let S=null,here={},A={},pw={},W=null,busy=false,live=false,got={},hideCard=0,Q={},QK={},dl=null;preload(BOTS.map(b=>b[0]));const lastFx={};
- $('app').replaceChildren(el('canvas',{id:'cv'}),el('div.logo',{},el('h1',{},'AI Avenger++ City'),demo?el('p',{},'โหมดซ้อม ผู้เล่นจำลอง'):el('p',{},'30 minutes to power up with AI')),
-  el('aside.panel',{id:'side'}),el('section',{id:'stage',hidden:true}),el('div',{id:'fly'}),el('div.dock',{},el('button',{id:'b1'},'คลัง'),el('button',{id:'b4'},'ทีม'),el('button',{id:'b5'},'คำถาม'),el('button',{id:'b2'},'ตั้งค่า'),el('button',{id:'b3'},sfx.on?'ปิดเสียง':'เปิดเสียง')),
-  el('button.go',{id:'go',disabled:true},'กำลังโหลดเมือง'),el('dialog',{id:'dlg'}));
+ const leave=(t,c='')=>typeof exit==='string'?el('a.btn'+c,{href:exit,target:'_blank',rel:'noopener'},t):el('button.btn'+c,{onclick:exit},t);
+ $('app').replaceChildren(el('canvas',{id:'cv'}),el('div.logo',{},el('h1',{},el('span',{},'AI Avenger++'),'Space Station'),demo?el('p',{},'โหมดซ้อม ผู้เล่นจำลอง'):null),
+  el('aside.panel',{id:'side'}),el('section',{id:'stage',hidden:true}),el('div',{id:'fly'}),el('div.dock',{},demo?leave('เล่นจริง','.gold'):null,el('button',{id:'b1'},'คลัง'),el('button',{id:'b4'},'ทีม'),el('button',{id:'b5'},'คำถาม'),el('button',{id:'b2'},'ตั้งค่า'),el('button',{id:'b3'},sfx.on?'ปิดเสียง':'เปิดเสียง')),
+  el('button.go',{id:'go',disabled:true},'กำลังโหลดสถานี'),el('dialog',{id:'dlg'}));
  const M=store(net,k=>{if(k==='error')return note('เชื่อมต่อฐานข้อมูลไม่ได้');ready(k);if(k==='cfg')W?.relabel();soon()});
  const fail=e=>{console.error(e);note('บันทึกไม่สำเร็จ เช็กอินเทอร์เน็ตแล้วลองอีกครั้ง')};
  const save=()=>net.set('live',{...S,at:net.now()}).catch(fail),k=()=>S.sid+':'+S.r,act=p=>A[p]?.k===k()?A[p]:{};
@@ -20,7 +21,7 @@ export async function host(net,{link='',demo=false,onDemo}={}){
   roll:()=>['ทอยทุกทีม',roll],
   move:()=>['กำลังเดิน',null,1],
   write:()=>{const n=joined().filter(x=>act(x.id).cid).length;return['ขึ้นเวทีแบ่งปัน',async()=>{S.so=reps();if(!S.so.length){S.ph='grow';return}S.ph='stage';S.si=0;S.end=net.now()+S.st*1e3;sfx.play('go')},!n]},
-  stage:()=>[S.si<S.so.length-1?'ทีมถัดไป':'ดูเมืองโต',async()=>{if(S.si<S.so.length-1){S.si++;S.end=net.now()+S.st*1e3;sfx.play('go')}else{const w=S.so.map(o=>M.wants(o.cid)),m=Math.max(...w);S.win=m>0?S.so.filter((o,i)=>w[i]===m).map(o=>o.t):[];S.ph='grow';sfx.play('win')}}],
+  stage:()=>[S.si<S.so.length-1?'ทีมถัดไป':'ดูสถานีโต',async()=>{if(S.si<S.so.length-1){S.si++;S.end=net.now()+S.st*1e3;sfx.play('go')}else{const w=S.so.map(o=>M.wants(o.cid)),m=Math.max(...w);S.win=m>0?S.so.filter((o,i)=>w[i]===m).map(o=>o.t):[];S.ph='grow';sfx.play('win')}}],
   grow:()=>{const c=S.pos.find(p=>p===6||p===12);if(c&&S.did!==S.r)return[c===6?'แข่งชาร์จพลัง':'เล่นจริงหรือมั่ว',c===6?charge:quiz];return['รอบต่อไป',next]},
   game:()=>S.g?.k==='quiz'?(S.g.show?[S.g.i<S.g.q.length-1?'ข้อต่อไป':'ดูผล',async()=>{if(S.g.i<S.g.q.length-1){S.g.i++;S.g.show=0;S.g.x=null;S.g.end=net.now()+S.qt*1e3}else endGame()}]:['เฉลย',async()=>reveal()]):['กำลังชาร์จ',null,1],
   gres:()=>['รอบต่อไป',next],end:()=>['ปิดห้องสด',async()=>{S={...S,on:0,ph:'idle'};W.overview()}]};
@@ -39,7 +40,7 @@ export async function host(net,{link='',demo=false,onDemo}={}){
  /* camera and actors follow the phase */
  let lastEnter='';function enter(){if(!W||!live)return;const e=[S.ph,S.r,S.si,S.sid].join();if(e===lastEnter)return;lastEnter=e;const plaza=['lobby','end'].includes(S.ph);W.showCrowd(plaza);W.showTeams(!plaza&&S.on);
   if(S.on&&S.n)W.setTeams(Array.from({length:S.n},(_,t)=>t),S.pos);else W.setTeams([],[]);
-  if(plaza)W.plaza();else if(S.ph==='stage'){const o=S.so[S.si],c=M.cases[o.cid];W.focus(isTopic(S.pos[o.t])?S.pos[o.t]:c.t);W.cheer(o.t,2500)}else if(S.ph!=='move')W.overview();
+  if(plaza)W.plaza();else if(S.ph==='stage'){const o=S.so[S.si],c=M.cases[o.cid];if(c){W.present(o.t,c.t);W.focus(c.t);W.cheer(o.t,3500)}}else if(S.ph!=='move')W.overview();if(S.ph!=='stage')W.present(null);
   if(S.ph==='grow'){setTimeout(()=>{const ch=city(true)||[];if(ch.length)sfx.play('grow')},900);S.win.forEach(t=>setTimeout(()=>W.cheer(t,4000),900))}if(S.ph==='gres'||S.ph==='end')W.party()}
 
  /* side panel */
@@ -49,11 +50,11 @@ export async function host(net,{link='',demo=false,onDemo}={}){
  function side(){const j=joined(),box=$('side');
   if(['idle','lobby'].includes(S.ph)){const idle=S.ph==='idle';let t,mid;
    if(idle){const P=M.list(),since=S.last||0,nw=P.filter(c=>(c.at||0)>since),us=Object.entries(M.used).flatMap(([c,o])=>Object.entries(o||{}).map(([p,u])=>({c,p,...u}))).sort((a,b)=>b.at-a.at);
-    t=!roster().length?'เริ่มจากกด "ใส่รายชื่อ"':P.length?`${P.length} เรื่องในเมือง`+(since?` ใหม่ตั้งแต่ครั้งก่อน ${nw.length}`:''):'ยังไม่มีเรื่องในเมือง เปิดห้องสดเพื่อเริ่มสร้าง';
+    t=!roster().length?'เริ่มจากกด "ใส่รายชื่อ"':P.length?`${P.length} เรื่องในสถานี`+(since?` ใหม่ตั้งแต่ครั้งก่อน ${nw.length}`:''):'ยังไม่มีเรื่องในสถานี เปิดห้องสดเพื่อเริ่มสร้าง';
     mid=[us.length?el('h3',{},'เพื่อนเอาไปใช้แล้ว'):null,us.slice(0,4).map(u=>el('div.mini',{data:{key:u.c+u.p}},pic(BOTS[M.bot(u.p)][0],'happy'),el('p',{},el('b',{},M.name(u.p)),` ใช้เรื่อง "${M.cases[u.c]?.w||''}"`,u.note?el('i',{},u.note):null)))]}
    else{t=j.length?`เข้ามาแล้ว ${j.length} คน`:roster().length?'รอเพื่อนสแกนเข้ามา':'ยังไม่มีรายชื่อ กด "ใส่รายชื่อ" ก่อน';mid=j.map(x=>el('span',{data:{key:x.id},style:{'--t':col(M.bot(x.id))}},x.n))}
-   return fill(box,el('h2',{},idle?'เมืองของเรา':'สแกนแล้วเลือกชื่อ'),demo?null:qr(),el('p.mid',{},t),el('div.fill'+(idle?'':'.names'),{},mid),demo?el('button',{onclick:()=>location.reload()},'ออกจากโหมดซ้อม'):el('div.row',{},el('button',{onclick:copy},'คัดลอกลิงก์ผู้เล่น'),el('button',{onclick:settings},'ใส่รายชื่อ')),demo||!onDemo?null:el('button.quiet',{onclick:()=>onDemo()},'ลองซ้อมด้วยผู้เล่นจำลอง 40 คน'))}
-  const v=stars(),title={team:'ทีมของวันนี้',roll:'เขย่ามือถือเพื่อชาร์จ',move:'ออกเดินทาง',write:'ช่วงเล่าเรื่อง',stage:'เวทีแบ่งปัน',grow:'เมืองโตขึ้นแล้ว',game:S.g?.k==='quiz'?'จริงหรือมั่ว':'แข่งชาร์จพลัง',gres:'ผลการแข่งขัน',end:'ขอบคุณทุกทีม'}[S.ph],after=['grow','gres'].includes(S.ph);
+   return fill(box,el('h2',{},idle?'สถานีของเรา':'สแกนแล้วเลือกชื่อ'),demo?null:qr(),el('p.mid',{},t),el('div.fill'+(idle?'':'.names'),{},mid),demo?leave('ไปหน้าเล่นจริง'):el('div.row',{},el('button',{onclick:copy},'คัดลอกลิงก์ผู้เล่น'),el('button',{onclick:settings},'ใส่รายชื่อ')),demo||!onDemo?null:el('button.quiet',{onclick:()=>onDemo()},'ลองซ้อมด้วยผู้เล่นจำลอง 40 คน'))}
+  const v=stars(),title={team:'ทีมของวันนี้',roll:'เขย่ามือถือเพื่อชาร์จ',move:'ออกเดินทาง',write:'ช่วงเล่าเรื่อง',stage:'เวทีแบ่งปัน',grow:'สถานีโตขึ้นแล้ว',game:S.g?.k==='quiz'?'จริงหรือมั่ว':'แข่งชาร์จพลัง',gres:'ผลการแข่งขัน',end:'ขอบคุณทุกทีม'}[S.ph],after=['grow','gres'].includes(S.ph);
   const ord=Array.from({length:S.n},(_,t)=>t);if(after||S.ph==='end')ord.sort((a,b)=>v[b]-v[a]);
   fill(box,el('h2',{},title),S.ph==='write'||S.ph==='stage'||(S.ph==='game'&&S.g.k==='quiz'&&!S.g.show)?clk:null,
    el('div.teams',{},ord.map(t=>{const m=team(t),all=mine(t),ok=m.filter(done).length,p=S.pos[t],lead=S.ph==='stage'&&S.so[S.si]?.t===t;let sub='',f=0;const bar=w=>{sub=`${w} ${ok}/${m.length}`;f=m.length?ok/m.length:0};
@@ -69,11 +70,11 @@ export async function host(net,{link='',demo=false,onDemo}={}){
  let stKey='';
  function stage(){const o=$('stage'),kk=[S.ph,S.r,S.si,S.g?.k,S.g?.i,S.g?.show,S.sid].join();const show=['team','write','stage','game','gres','end'].includes(S.ph);o.hidden=!show;if(!show){stKey='';return}
   if(hideCard===kk){if(stKey!=='h'+kk){stKey='h'+kk;o.className='min';o.replaceChildren(el('button.pill',{onclick:()=>{hideCard=0;stage()}},'แสดงการ์ด'))}return}
-  const tuck=el('button.pill',{onclick:()=>{hideCard=kk;stage()}},'ซ่อนการ์ด ดูเมือง');
+  const tuck=el('button.pill',{onclick:()=>{hideCard=kk;stage()}},'ซ่อนการ์ด ดูกระดาน');
   if(S.ph==='team'){if(stKey!==kk){stKey=kk;o.className='team0';o.replaceChildren(el('div.cards.n'+S.n),tuck)}fill(o.firstChild,...S.pos.map((_,t)=>el('article',{data:{key:'c'+t},style:{'--t':col(t)}},el('header',{},pic(BOTS[t][0],'happy'),el('b',{},'ทีม'+BOTS[t][1]),el('small',{},mine(t).length+' คน')),el('div.ppl',{},mine(t).map(x=>el('span'+(here[x.id]?'':'.off'),{data:{key:x.id}},x.n))))));return}
   if(stKey!==kk){stKey=kk;const was=o.className;o.className=S.ph;let c=[];
    if(S.ph==='write')c=[el('div.cards.n'+S.n,{},S.pos.map((p,t)=>{const z=isTopic(p)?ZONES[TILES[p][0]]:null;return el('article',{style:{'--t':col(t),'--z':z?z.c:'#3d3aa8'}},el('header',{},pic(BOTS[t][0]),el('b',{},'ทีม'+BOTS[t][1])),el('h3',{},TILES[p][1]),el('p',{},TILES[p][2]))})),el('p.hint',{},'ข้อความบนช่องเป็นแค่ตัวชวนคิด เล่าเรื่องไหนก็ได้'),tuck];
-   if(S.ph==='stage'){const q=S.so[S.si],u=M.cases[q.cid],z=ZONES[TILES[u.t][0]];c=[el('article.show',{style:{'--t':col(q.t),'--z':z.c}},el('div.who',{},pic(BOTS[q.t][0],'happy'),el('b',{},M.name(q.p)),el('small',{},'ทีม'+BOTS[q.t][1])),el('div.txt',{},el('span.chip',{},TILES[u.t][1]+(u.o?` · ${u.o}`:'')),el('h3',{},u.w),u.h?el('p',{},u.h):null,u.e?el('p',{},el('b',{},'ผลที่ได้ '),u.e):null),el('div.want',{},el('strong',{id:'wn'},'0'),el('span',{},'คนอยาก\nเอาไปใช้')))]}
+   if(S.ph==='stage'){const q=S.so[S.si],u=M.cases[q.cid],z=ZONES[TILES[u.t][0]];c=[el('article.show',{style:{'--t':col(q.t),'--z':z.c}},el('div.who',{},pic(BOTS[q.t][0],'happy'),el('b',{},M.name(q.p)),el('small',{},'ทีม'+BOTS[q.t][1])),el('div.txt',{},el('span.chip',{},TILES[u.t][1]),el('h3',{},u.w),u.h?el('p',{},u.h):null,u.e?el('p',{},el('b',{},'ผลที่ได้ '),u.e):null),el('div.want',{},el('strong',{id:'wn'},'0'),el('span',{},'คนอยาก\nเอาไปใช้')))]}
    if(S.ph==='game'&&S.g.k==='charge')c=[el('div.race',{},el('h3',{id:'rh'},'เตรียมเขย่ามือถือ'),el('div.lanes',{},Array.from({length:S.n},(_,t)=>el('div.lane',{style:{'--t':col(t)}},el('span',{id:'ln'+t},pic(BOTS[t][0],'happy')),el('b',{},BOTS[t][1])))))];
    if(S.ph==='game'&&S.g.k==='quiz'){const q=S.g.q[S.g.i],a=S.g.A?.[S.g.i];c=[el('div.quiz'+(S.g.show?a?'.yes':'.no':''),{},el('p.chip',{},`ข้อ ${S.g.i+1} จาก ${S.g.q.length}`),el('h3',{},q.q),S.g.show?el('div.ans',{},el('b',{},a?'จริง':'มั่ว'),S.g.x?el('p',{},S.g.x):null):null,el('div.split',{},el('span.a',{id:'qa'},'จริง'),el('span.b',{id:'qb'},'มั่ว')))]}
    if(S.ph==='gres'){const t=S.win[0];c=t==null?[]:[el('div.bye',{style:{'--t':col(t)}},pic(BOTS[t][0],'happy'),el('h3',{},`ทีม${BOTS[t][1]} ชนะ`),el('p',{},'ดาวโบนัสเข้าทีมแล้ว'))]}
@@ -131,7 +132,7 @@ export async function host(net,{link='',demo=false,onDemo}={}){
    fill(list,L.map(k=>el('li',{data:{key:k.id}},el('button.tf'+(k.a?'.y':'.n'),{title:'กดเพื่อสลับคำตอบ',onclick:()=>net.set(`quiz/${k.id}/a`,k.a?0:1).catch(fail)},k.a?'จริง':'มั่ว'),el('p',{},k.q,k.x?el('small',{},k.x):null,k.used?el('small.pl',{},'เล่นแล้ว'):null),el('button.quiet',{onclick:()=>{ed=k.id;a=k.a?1:0;q.value=k.q;x.value=k.x||'';mark();add.textContent='บันทึกการแก้ไข';q.focus()}},'แก้ไข'),el('button.quiet',{onclick:()=>{if(ed===k.id)reset();net.del('quiz/'+k.id).catch(fail)}},'ลบ'))))};dl()}
  // wording on the tiles
  function tileEdit(){const I={},inp=(k,v,n,l)=>I[k]=el('input',{value:v,maxLength:n,ariaLabel:l});
-  box('big',el('header',{},el('h2',{},'ข้อความบนช่อง'),shut()),el('p',{},'เปลี่ยนได้ทุกเมื่อ เรื่องที่เพื่อนส่งไว้ยังอยู่ที่ช่องเดิม'),ZONES.map((z,i)=>el('fieldset',{style:{'--z':z.c}},el('label',{},'ชื่อย่าน',inp('z'+i,z.n,18,'ชื่อย่าน')),TOPICS.filter(t=>TILES[t][0]===i).map(t=>el('div.tl',{},inp(t+'n',TILES[t][1],20,'ชื่อช่อง'),inp(t+'q',TILES[t][2],100,'ประโยคชวนคุย'))))),
+  box('big',el('header',{},el('h2',{},'ข้อความบนช่อง'),shut()),el('p',{},'เปลี่ยนได้ทุกเมื่อ เรื่องที่เพื่อนส่งไว้ยังอยู่ที่ช่องเดิม'),ZONES.map((z,i)=>el('fieldset',{style:{'--z':z.c}},el('label',{},'ชื่อโซน',inp('z'+i,z.n,18,'ชื่อโซน')),TOPICS.filter(t=>TILES[t][0]===i).map(t=>el('div.tl',{},inp(t+'n',TILES[t][1],20,'ชื่อช่อง'),inp(t+'q',TILES[t][2],100,'ประโยคชวนคุย'))))),
    el('div.row',{},el('button.main',{onclick:()=>{const o={};TOPICS.forEach(t=>{const n=I[t+'n'].value.trim(),q=I[t+'q'].value.trim(),e={};if(n&&n!==DEF.t[t][1])e.n=n;if(q&&q!==DEF.t[t][2])e.q=q;if(e.n||e.q)o[t]=e});ZONES.forEach((z,i)=>{const n=I['z'+i].value.trim();if(n&&n!==DEF.z[i])o['z'+i]={n}});net.set('cfg/tiles',Object.keys(o).length?o:null).then(()=>{note('เปลี่ยนข้อความแล้ว');$('dlg').close()}).catch(fail)}},'บันทึก'),el('button',{onclick:()=>{TOPICS.forEach(t=>{I[t+'n'].value=DEF.t[t][1];I[t+'q'].value=DEF.t[t][2]});ZONES.forEach((z,i)=>I['z'+i].value=DEF.z[i])}},'ใส่ข้อความตั้งต้น')))}
  function settings(){const ta=el('textarea',{id:'rs',rows:8,placeholder:'ใส่ 1 ชื่อต่อ 1 บรรทัด',value:roster().map(x=>x.n).join('\n')}),sel=(id,o,v)=>el('select',{id},o.map(([x,l])=>el('option',{value:x,selected:x===v},l)));
   const keep=async done=>{const L=[...new Set(ta.value.split('\n').map(x=>x.trim().slice(0,40)).filter(Boolean))].slice(0,120),o={};L.forEach(n=>o[hash(n)]=n);S.sz=+$('s1').value;S.mn=+$('s2').value;S.st=+$('s3').value;mem.set('ac-q',$('s4').value);W?.quality($('s4').value);if(done)d.close();try{await net.set('roster',o);await save();if(done)note('บันทึกแล้ว')}catch(e){fail(e)}};
@@ -140,5 +141,5 @@ export async function host(net,{link='',demo=false,onDemo}={}){
    el('div.row',{},el('button.main',{onclick:()=>keep(1)},'บันทึก'),el('button',{onclick:()=>{keep();tileEdit()}},'แก้ข้อความบนช่อง'),el('button',{onclick:()=>{keep();quizEdit()}},'ใส่คำถามเกม')),
    S.on?el('button.quiet',{onclick:()=>{d.close();go(async()=>{S={...S,on:0,ph:'idle'}})}},'ปิดห้องสดตอนนี้'):null)}
  $('b1').onclick=library;$('b2').onclick=()=>live&&settings();$('b4').onclick=teams;$('b5').onclick=quizEdit;$('dlg').onclose=()=>dl=null;$('b3').onclick=()=>{sfx.start();$('b3').textContent=sfx.toggle()?'ปิดเสียง':'เปิดเสียง'};document.addEventListener('pointerdown',()=>sfx.start(),{once:true});
- try{W=await createWorld($('cv'),{quality:mem.get('ac-q')||'auto',onTile:topic,onLoad:p=>$('go').textContent=`กำลังโหลดเมือง ${p*100|0}%`});W.sound((a,b)=>sfx.play(a,b));self.__w=W;boot()}catch(e){console.error(e);$('go').textContent='เครื่องนี้แสดงภาพ 3D ไม่ได้'}
+ try{W=await createWorld($('cv'),{quality:mem.get('ac-q')||'auto',onTile:topic,onLoad:p=>$('go').textContent=`กำลังโหลดสถานี ${p*100|0}%`});W.sound((a,b)=>sfx.play(a,b));self.__w=W;boot()}catch(e){console.error(e);$('go').textContent='เครื่องนี้แสดงภาพ 3D ไม่ได้'}
 }
