@@ -62,7 +62,7 @@ export async function host(net,{link='',demo=false,onDemo}={}){
     if(S.ph==='grow')sub=TILES[p][1];if(S.ph==='game'){if(S.g.k==='quiz')bar('ตอบแล้ว');else sub='กำลังเขย่า'}if(S.ph==='gres')sub=S.g.k==='quiz'?`ถูก ${S.g.res?.[t]??0}%`:`พลัง ${S.g.res?.[t]??0}`;
     const tel=S.ph==='stage'&&lead?S.so[S.si].p:null,win=S.win.includes(t);
     return el('button.team'+(lead?'.lead':'')+(win&&after?'.win':''),{data:{key:'t'+t},title:'ดูสมาชิกทุกทีม',onclick:teams,style:{'--t':col(t),'--f':(f*100|0)+'%'}},pic(BOTS[t][0],win&&(after||S.ph==='end')?'happy':'open'),
-     el('span.tx',{},el('span.t1',{},el('b',{},'ทีม'+BOTS[t][1]),el('em',{},sub)),el('span.nm',{},all.map(x=>{const d=done(x);return el('i'+(!here[x.id]?'.off':d||tel===x.id?'.did':d===false?'.no':''),{data:{key:x.id}},x.n)}))),el('strong',{title:'ดาวของทีม'},stick('star'),String(v[t])))})),
+     el('span.tx',{},el('span.t1',{},el('b',{},'ทีม'+BOTS[t][1]),el('em',{},sub),el('strong',{title:'ดาวของทีม'},stick('star'),String(v[t]))),el('span.nm'+(['roll','write'].includes(S.ph)||S.ph==='game'&&S.g.k==='quiz'||S.ph==='stage'?'.st8':''),{},all.map(x=>{const d=done(x);return el('i'+(!here[x.id]?'.off':d||tel===x.id?'.did':d===false?'.no':''),{data:{key:x.id}},x.n)}))))})),
    after?el('div.row',{},el('button',{onclick:()=>go(charge)},'แข่งชาร์จพลัง'),el('button',{onclick:()=>go(quiz)},'จริงหรือมั่ว'),step[S.ph]()[0]!=='รอบต่อไป'?el('button',{onclick:()=>go(next)},'รอบต่อไป'):null,el('button',{onclick:()=>go(async()=>{S.ph='end';S.last=net.now();sfx.play('win')})},'จบกิจกรรม')):null)}
 
  /* centre stage */
@@ -71,14 +71,15 @@ export async function host(net,{link='',demo=false,onDemo}={}){
   if(hideCard===kk){if(stKey!=='h'+kk){stKey='h'+kk;o.className='min';o.replaceChildren(el('button.pill',{onclick:()=>{hideCard=0;stage()}},'แสดงการ์ด'))}return}
   const tuck=el('button.pill',{onclick:()=>{hideCard=kk;stage()}},'ซ่อนการ์ด ดูเมือง');
   if(S.ph==='team'){if(stKey!==kk){stKey=kk;o.className='team0';o.replaceChildren(el('div.cards.n'+S.n),tuck)}fill(o.firstChild,...S.pos.map((_,t)=>el('article',{data:{key:'c'+t},style:{'--t':col(t)}},el('header',{},pic(BOTS[t][0],'happy'),el('b',{},'ทีม'+BOTS[t][1]),el('small',{},mine(t).length+' คน')),el('div.ppl',{},mine(t).map(x=>el('span'+(here[x.id]?'':'.off'),{data:{key:x.id}},x.n))))));return}
-  if(stKey!==kk){stKey=kk;o.className=S.ph;let c=[];
+  if(stKey!==kk){stKey=kk;const was=o.className;o.className=S.ph;let c=[];
    if(S.ph==='write')c=[el('div.cards.n'+S.n,{},S.pos.map((p,t)=>{const z=isTopic(p)?ZONES[TILES[p][0]]:null;return el('article',{style:{'--t':col(t),'--z':z?z.c:'#3d3aa8'}},el('header',{},pic(BOTS[t][0]),el('b',{},'ทีม'+BOTS[t][1])),el('h3',{},TILES[p][1]),el('p',{},TILES[p][2]))})),el('p.hint',{},'ข้อความบนช่องเป็นแค่ตัวชวนคิด เล่าเรื่องไหนก็ได้'),tuck];
    if(S.ph==='stage'){const q=S.so[S.si],u=M.cases[q.cid],z=ZONES[TILES[u.t][0]];c=[el('article.show',{style:{'--t':col(q.t),'--z':z.c}},el('div.who',{},pic(BOTS[q.t][0],'happy'),el('b',{},M.name(q.p)),el('small',{},'ทีม'+BOTS[q.t][1])),el('div.txt',{},el('span.chip',{},TILES[u.t][1]+(u.o?` · ${u.o}`:'')),el('h3',{},u.w),u.h?el('p',{},u.h):null,u.e?el('p',{},el('b',{},'ผลที่ได้ '),u.e):null),el('div.want',{},el('strong',{id:'wn'},'0'),el('span',{},'คนอยาก\nเอาไปใช้')))]}
    if(S.ph==='game'&&S.g.k==='charge')c=[el('div.race',{},el('h3',{id:'rh'},'เตรียมเขย่ามือถือ'),el('div.lanes',{},Array.from({length:S.n},(_,t)=>el('div.lane',{style:{'--t':col(t)}},el('span',{id:'ln'+t},pic(BOTS[t][0],'happy')),el('b',{},BOTS[t][1])))))];
    if(S.ph==='game'&&S.g.k==='quiz'){const q=S.g.q[S.g.i],a=S.g.A?.[S.g.i];c=[el('div.quiz'+(S.g.show?a?'.yes':'.no':''),{},el('p.chip',{},`ข้อ ${S.g.i+1} จาก ${S.g.q.length}`),el('h3',{},q.q),S.g.show?el('div.ans',{},el('b',{},a?'จริง':'มั่ว'),S.g.x?el('p',{},S.g.x):null):null,el('div.split',{},el('span.a',{id:'qa'},'จริง'),el('span.b',{id:'qb'},'มั่ว')))]}
    if(S.ph==='gres'){const t=S.win[0];c=t==null?[]:[el('div.bye',{style:{'--t':col(t)}},pic(BOTS[t][0],'happy'),el('h3',{},`ทีม${BOTS[t][1]} ชนะ`),el('p',{},'ดาวโบนัสเข้าทีมแล้ว'))]}
    if(S.ph==='end'){const L=M.list(u=>u.s===S.sid).sort((a,b)=>M.wants(b.id)-M.wants(a.id));c=[el('div.bye.wide',{},el('h3',{},`วันนี้เราได้ ${L.length} เรื่องใหม่`),el('ol',{},L.slice(0,3).map(u=>el('li',{},el('b',{},u.w),el('small',{},`${M.name(u.p)} · ${M.wants(u.id)} คนอยากเอาไปใช้`)))),el('p',{},'เปิดลิงก์เดิมบนมือถือได้ทุกวัน เพื่ออ่าน ลองใช้ และส่งเรื่องเพิ่ม'))]}
-   o.replaceChildren(...c)}
+   // the answer appears on the same card, so the card never blinks
+   if(was==='game'&&S.ph==='game'&&S.g.k==='quiz')fill(o,...c);else o.replaceChildren(...c)}
   if(S.ph==='stage'){const n=M.wants(S.so[S.si].cid),e=$('wn');if(e&&e.textContent!==String(n)){e.textContent=n;e.animate?.([{scale:1.5},{scale:1}],{duration:320,easing:'ease-out'});if(n)sfx.play('pop')}}
   if(S.ph==='game'&&S.g.k==='quiz'){let a=0,b=0;joined().forEach(x=>{const z=act(x.id).z?.[S.g.i];if(z!=null)+z?a++:b++});if($('qa')){$('qa').textContent=S.g.show?`จริง ${a} คน`:'จริง';$('qb').textContent=S.g.show?`มั่ว ${b} คน`:'มั่ว';$('qa').style.flexGrow=S.g.show?a+.6:1;$('qb').style.flexGrow=S.g.show?b+.6:1}}}
 
