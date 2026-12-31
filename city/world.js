@@ -87,7 +87,7 @@ export async function createWorld(canvas,{lite=false,onTile=()=>{},onLoad}={}){
  const worldSpot=i=>{const t=tiles[i],v=new V3();(t.b?t.slot:t.g).getWorldPosition(v);return v};
 
  /* helpers for motion */
- const T_=new Set();const tween=(ms,f)=>new Promise(ok=>{if(calm){f(1);return ok()}T_.add({t:0,ms,f,ok})});
+ const T_=new Set();const tween=(ms,f)=>new Promise(ok=>{if(calm){f(1);return ok()}const w={t:0,ms,f,ok};T_.add(w);setTimeout(()=>{if(T_.delete(w)){w.f(1);ok()}},ms*2+2500)}); // the timer finishes the move even when the window is covered and drawing pauses
  const pn=260,pm=new T.InstancedMesh(new T.PlaneGeometry(.085,.13),new T.MeshBasicMaterial({side:T.DoubleSide,toneMapped:false}),pn),P=[];pm.frustumCulled=false;const PC=['#ffc64d','#ff7fa8','#6fe6ff','#a78bff','#ffffff','#7df0b0'];for(let i=0;i<pn;i++){pm.setColorAt(i,new T.Color(PC[i%6]).multiplyScalar(lite?1:1.2));P.push({a:9})}s.add(pm);let pi=0;const O3=new T.Object3D();
  function burst(x,y,z,n=40){if(calm)return;for(let i=0;i<n;i++){const p=P[pi++%pn],a=Math.random()*7,v=.6+Math.random()*2;Object.assign(p,{x,y,z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:2.4+Math.random()*3.4,r:Math.random()*7,a:0})}}
  const rings=[];function ring(x,z,c='#7fe9ff'){if(calm)return;const m=new T.Mesh(new T.RingGeometry(.86,1,56),new T.MeshBasicMaterial({color:c,transparent:true,blending:T.AdditiveBlending,depthWrite:false,side:T.DoubleSide,toneMapped:false}));m.rotation.x=-PI/2;m.position.set(x,.2,z);s.add(m);rings.push({m,t:0})}
@@ -137,7 +137,7 @@ export async function createWorld(canvas,{lite=false,onTile=()=>{},onLoad}={}){
  const pv=new V3(),project=(p,h=0)=>{pv.copy(p);pv.y+=h;pv.project(cam);const b=canvas.getBoundingClientRect();return[b.left+(pv.x*.5+.5)*b.width,b.top+(-pv.y*.5+.5)*b.height,pv.z]};
 
  /* camera */
- let D0=20,free=0,mode='idle',fly=null;const home=new V3(0,-.35,0);
+ let D0=20,free=0,mode='idle',fly=null;const home=new V3(0,lite?-.35:-1.0,0);
  function goTo(tg,dist,az,pol,ms=1400){const a=new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),t0=oc.target.clone();let da=(az??a.theta)-a.theta;da=Math.atan2(Math.sin(da),Math.cos(da));const p1=pol??a.phi,d1=dist;fly={};const me=fly;oc.enabled=false;return tween(ms,k=>{if(fly!==me)return;const e=ease(k),q=new T.Spherical(a.radius+(d1-a.radius)*e,a.phi+(p1-a.phi)*e,a.theta+da*e);oc.target.lerpVectors(t0,tg,e);cam.position.setFromSpherical(q).add(oc.target);if(k===1){fly=null;oc.enabled=true}})}
  const overview=(ms)=>{mode='idle';return goTo(home,D0,PI/4,.93,ms)},plaza=ms=>{mode='plaza';return goTo(new V3(0,.1,0),D0*.47,PI/4,1.08,ms)},focus=(i,ms)=>{mode='focus';const t=tiles[i],[x,z]=pos(i),a=t.co?Math.atan2(x,z):t.out;return goTo(new V3(x*.98,-.62,z*.98),D0*.31,a+.38,1.16,ms)};
  oc.addEventListener('start',()=>{free=now+9000});
@@ -148,8 +148,8 @@ export async function createWorld(canvas,{lite=false,onTile=()=>{},onLoad}={}){
  const ray=new T.Raycaster();let dn=null;canvas.addEventListener('pointerdown',e=>{dn=[e.clientX,e.clientY];free=now+9000});canvas.addEventListener('pointerup',e=>{if(!dn||Math.hypot(e.clientX-dn[0],e.clientY-dn[1])>7)return;const b=canvas.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-b.left)/b.width*2-1,1-(e.clientY-b.top)/b.height*2),cam);const h=ray.intersectObjects(tiles.flatMap(t=>[t.hit,t.slot]),true)[0];if(!h)return;let o=h.object,i=o.userData.i;while(i==null&&o){i=tiles.findIndex(t=>t.slot===o);if(i<0)i=null;o=o.parent}if(i!=null)onTile(i)});
 
  let now=performance.now(),last=now,slow=0,frames=0,fT=now,run=true,snd=()=>{},spin=true;
- function frame(){if(!run||!canvas.isConnected){if(!canvas.isConnected)r.setAnimationLoop(null);return}now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;const t=calm?1:now/1000;
-  for(const w of[...T_]){w.t+=dt*1000;const k=Math.min(1,w.t/w.ms);w.f(k);if(k>=1){T_.delete(w);w.ok()}}
+ function frame(){if(!run||!canvas.isConnected){if(!canvas.isConnected)r.setAnimationLoop(null);return}now=performance.now();const real=Math.min(260,now-last),dt=Math.min(.05,(now-last)/1000);last=now;const t=calm?1:now/1000;
+  for(const w of[...T_]){w.t+=real;const k=Math.min(1,w.t/w.ms);w.f(k);if(k>=1){T_.delete(w);w.ok()}}
   if(!fly){if(spin&&mode!=='focus'&&now>free&&!calm&&!moving){const q=new T.Spherical().setFromVector3(cam.position.clone().sub(oc.target)),aim=PI/4+Math.sin(t*.09)*.5;let d=aim-q.theta;d=Math.atan2(Math.sin(d),Math.cos(d));q.theta+=d*dt*.25;cam.position.setFromSpherical(q).add(oc.target)}oc.update()}else cam.lookAt(oc.target);
   const cy=camYaw(),cx=Math.sin(cy),cz=Math.cos(cy);
   tiles.forEach((o,i)=>{const nx=Math.sin(o.out),nz=Math.cos(o.out);if(o.co){let a=Math.round(cy/(PI/4))*(PI/4),d=a-o.turn;d=Math.atan2(Math.sin(d),Math.cos(d));o.turn+=d*Math.min(1,dt*7);o.lab.rotation.y=o.turn}else{const c=nx*cx+nz*cz;if(o.dir>0?c<-.09:c>.09){o.want=-o.dir}if(o.want&&o.want!==o.dir){o.k-=dt*5;if(o.k<=0){o.k=0;o.dir=o.want;o.want=0}}else o.k=Math.min(1,o.k+dt*4);
@@ -167,7 +167,7 @@ export async function createWorld(canvas,{lite=false,onTile=()=>{},onLoad}={}){
   P.forEach((p,i)=>{if(p.a>2.2){O3.scale.setScalar(0)}else{p.a+=dt;p.vy-=6.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;O3.position.set(p.x,p.y,p.z);O3.rotation.set(p.r+p.a*7,p.a*5+i,0);O3.scale.setScalar(Math.min(1,(2.2-p.a)*2))}O3.updateMatrix();pm.setMatrixAt(i,O3.matrix)});pm.instanceMatrix.needsUpdate=true;
   for(let i=rings.length;i--;){const q=rings[i];q.t+=dt*1.5;q.m.scale.setScalar(.3+q.t*1.1);q.m.material.opacity=Math.max(0,1-q.t);if(q.t>=1){s.remove(q.m);q.m.geometry.dispose();q.m.material.dispose();rings.splice(i,1)}}
   if(comp)comp.render(dt);else r.render(s,cam);
-  frames++;if(now-fT>2500){const f=frames*1000/(now-fT);frames=0;fT=now;if(f<27&&document.visibilityState==='visible'&&!W.fixed){slow++;if(slow===2){r.setPixelRatio(Math.max(.75,r.getPixelRatio()*.7));size()}if(slow===4&&comp){comp=null;glowM.color.setScalar(1.15);size()}if(slow===6){r.setPixelRatio(.75);size()}}else if(f>45)slow=0}}
+  frames++;if(now-fT>2500){const f=frames*1000/(now-fT);frames=0;fT=now;if(f>7&&f<27&&document.visibilityState==='visible'&&!W.fixed){slow++;if(slow===2){r.setPixelRatio(Math.max(.75,r.getPixelRatio()*.7));size()}if(slow===4&&comp){comp=null;glowM.color.setScalar(1.15);size()}if(slow===6){r.setPixelRatio(.75);size()}}else if(f>45)slow=0}}
  const W={setTile,setTeams,moveTeams,throwDice,setCrowd,drive,poke,pokeTeam,project,overview,plaza,focus,worldSpot,burst:(i,n)=>{const p=worldSpot(i);burst(p.x,1,p.z,n);ring(p.x,p.z)},party:()=>{for(let i=0;i<6;i++)setTimeout(()=>{const a=Math.random()*7;burst(Math.cos(a)*2.6,1.2,Math.sin(a)*2.6,40)},i*160)},cheer:(t,ms=2000)=>{const R=tok[t];if(R){R.cheer=ms/1000;mood(R,'happy',ms)}},
   showTeams:v=>tok.forEach(R=>R.g.visible=v),showCrowd:v=>{crowd.forEach(c=>c.R.g.visible=v);tags.hidden=!v},sound:f=>snd=f,spin:v=>spin=v,pause:v=>{run=!v;if(run)last=performance.now()},get D0(){return D0},cam,oc,dispose(){run=false;r.setAnimationLoop(null);r.dispose();tags.remove()}};
  r.setAnimationLoop(frame);return W}
