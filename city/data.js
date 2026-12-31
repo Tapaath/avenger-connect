@@ -30,11 +30,14 @@ export const TILES=[
 // wording set by the facilitator goes over these defaults
 export const DEF={t:TILES.map(t=>[...t]),z:ZONES.map(z=>z.n)};
 export function applyCfg(c){const t=c?.tiles||{};TILES.forEach((x,i)=>{x[1]=t[i]?.n||DEF.t[i][1];x[2]=t[i]?.q||DEF.t[i][2]});ZONES.forEach((z,i)=>z.n=t['z'+i]?.n||DEF.z[i])}
+// The star economy. The four numbers follow the size of the building: empty, small, medium, large
+export const ECON={start:3,story:2,want:1,go:2,home:1,price:[2,3,5,8],toll:[1,2,3,5],more:3,take:2};
 export const TOPICS=TILES.map((t,i)=>i).filter(i=>typeof TILES[i][0]==='number');
 export const BOTS=[['bunny','บันนี่','#ff5f92'],['cat','เหมียว','#1f9bf0'],['tv','ทีวี','#eba500'],['orb','ดาวน้อย','#1fb271'],['uni','ยูนิ','#8460f2'],['dj','ดีเจ','#f4622a'],['aqua','อควา','#0fa8a5'],['copter','คอปเตอร์','#4657d8']];
 // Sample questions for rehearsal. A real game starts empty: the facilitator writes the questions.
 export const SAMPLES=[['AI อาจอ้างแหล่งข้อมูลที่ไม่มีอยู่จริงได้',1,'เรียกว่าอาการหลอน ต้องเปิดแหล่งข้อมูลดูเองเสมอ'],['ถ้า AI ตอบด้วยน้ำเสียงมั่นใจ แปลว่าคำตอบถูก',0,'น้ำเสียงกับความถูกต้องเป็นคนละเรื่องกัน'],['ใส่ตัวอย่างผลลัพธ์ที่อยากได้ ช่วยให้คำตอบตรงขึ้น',1,'ตัวอย่างดีๆ 1 ชิ้นช่วยได้มากกว่าคำอธิบายยาวๆ'],['ถามคำถามเดิมซ้ำ AI จะตอบเหมือนเดิมทุกคำเสมอ',0,'คำตอบเปลี่ยนได้ทุกครั้ง งานสำคัญควรเก็บฉบับที่ใช้จริง'],['ใส่ข้อมูลลูกค้าใน AI ตัวไหนก็ได้ ถ้าลบแชตทีหลัง',0,'ใช้เฉพาะเครื่องมือที่บริษัทอนุมัติ และทำตามนโยบายข้อมูล'],['AI คิดเลขผิดได้ จึงควรตรวจตัวเลขก่อนใช้',1,'เทียบกับไฟล์ต้นฉบับหรือคำนวณซ้ำเสมอ'],['Prompt ยิ่งยาว คำตอบยิ่งดีเสมอ',0,'ความชัดเจนสำคัญกว่าความยาว'],['บอกว่าใครเป็นคนอ่าน ช่วยให้ AI ใช้ภาษาเหมาะกับงาน',1,'ระบุผู้อ่าน เป้าหมาย และรูปแบบที่ต้องการ'],['AI รู้ข่าวล่าสุดในบริษัทเราได้เอง ไม่ต้องให้ข้อมูล',0,'ต้องแนบไฟล์หรือเชื่อมแหล่งข้อมูลให้ก่อน'],['ให้ AI ตรวจงานตัวเอง แทนการตรวจโดยคนได้ทั้งหมด',0,'AI ช่วยหาจุดผิดได้ แต่คนต้องรับผิดชอบขั้นสุดท้าย']];
 export const STICK=['love','star','bolt','wow','ha'];
 // growth of a building: a story counts 1, "want to try" counts half, "really used it" counts 2
-export const tier=p=>p>=10?3:p>=4?2:p>0?1:0;
+// the steps rise with the number of players, so a big group does not reach the tallest building in one round
+export const tier=(p,n=0)=>p>=Math.max(7,n*.5)?3:p>=Math.max(3,n*.2)?2:p>0?1:0;
 export const isTopic=i=>typeof TILES[i][0]==='number';
