@@ -31,7 +31,10 @@ export const TILES=[
 export const DEF={t:TILES.map(t=>[...t]),z:ZONES.map(z=>z.n)};
 export function applyCfg(c){const t=c?.tiles||{};TILES.forEach((x,i)=>{x[1]=t[i]?.n||DEF.t[i][1];x[2]=t[i]?.q||DEF.t[i][2]});ZONES.forEach((z,i)=>z.n=t['z'+i]?.n||DEF.z[i])}
 // The star economy. The four numbers follow the size of the building: empty, small, medium, large
-export const ECON={start:3,story:2,want:1,go:2,home:1,price:[2,3,5,8],toll:[1,2,3,5],more:3,take:2};
+// Prices follow the number of players (S.x, fixed when teams are drawn): a big room earns stars faster. Passing by costs as much as the tile itself
+export const ECON={s0:3,story:2,want:1,take:2},rateFor=n=>Math.max(1,Math.min(5,Math.round(n/8)));
+export function setRate(x=1){if(ECON.x===x)return false;const p=[2,3,5,8].map(v=>v*x);Object.assign(ECON,{x,start:ECON.s0*x,go:2*x,home:x,price:p,toll:p,mini:[5,3,2,1].map(v=>v*Math.ceil(x/2))});return true}
+setRate(1);
 export const TOPICS=TILES.map((t,i)=>i).filter(i=>typeof TILES[i][0]==='number');
 export const BOTS=[['bunny','บันนี่','#ff5f92'],['cat','เหมียว','#1f9bf0'],['tv','ทีวี','#eba500'],['orb','ดาวน้อย','#1fb271'],['uni','ยูนิ','#8460f2'],['dj','ดีเจ','#f4622a'],['aqua','อควา','#0fa8a5'],['copter','คอปเตอร์','#4657d8']];
 // Sample questions for rehearsal. A real game starts empty: the facilitator writes the questions.
