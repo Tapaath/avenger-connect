@@ -15,7 +15,7 @@ export function store(net,on){const M={cases:{},want:{},used:{},roster:{},people
   spare(){const P=M.points(),m=Math.min(...TOPICS.map(i=>P[i].n)),L=TOPICS.filter(i=>P[i].n===m);return L[Math.random()*L.length|0]},
   tname:t=>M.tn?.[t]||'ทีม'+BOTS[t][1],
   name:p=>M.roster[p]||'เพื่อนร่วมทีม',bot:p=>M.people[p]?.bot??0})}
-export const FRESH=()=>({on:0,ph:'idle',r:0,sid:'',tm:{},n:0,pos:[],d:[],end:0,si:0,so:[],bon:[],win:[],g:null,no:0,t0:0,own:{},pay:[],off:[],fee:[],cl:[],hot:'|',x:1,z:{},en:0,ct:45,sz:5,mn:4,st:60,qn:5,qt:15});
-export const norm=v=>{const o={...FRESH(),...(v||{})};for(const k of['pos','d','so','bon','win','pay','off','fee','cl'])o[k]=Array.isArray(o[k])?o[k]:Object.values(o[k]||{});o.tm=o.tm||{};o.own=o.own||{};o.z=o.z||{};return o};
+export const FRESH=()=>({on:0,ph:'idle',r:0,sid:'',tm:{},n:0,pos:[],d:[],end:0,si:0,so:[],bon:[],win:[],g:null,no:0,t0:0,own:{},pay:[],off:[],fee:[],cl:[],hot:'|',x:1,z:{},lv:{},en:0,ct:45,sz:5,mn:4,st:60,qn:5,qt:15});
+export const norm=v=>{const o={...FRESH(),...(v||{})};for(const k of['pos','d','so','bon','win','pay','off','fee','cl'])o[k]=Array.isArray(o[k])?o[k]:Object.values(o[k]||{});o.tm=o.tm||{};o.own=o.own||{};o.z=o.z||{};o.lv=o.lv||{};return o};
 // how many teams: as close as possible to the wished size, never a team of one, never more teams than robots
 export const split=(j,z)=>{let best=1,d=1e9;for(let n=1;n<=Math.min(BOTS.length,Math.floor(j/2)||1);n++){const x=Math.abs(j/n-z);if(x<=d){d=x;best=n}}return best};
