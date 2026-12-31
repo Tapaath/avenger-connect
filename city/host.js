@@ -21,7 +21,7 @@ export async function host(net,{link='',demo=false,onDemo,exit}={}){
 
  const step={
   idle:()=>['เริ่มเกมใหม่',async()=>{vw=null;feed=[];const no=1+Math.max(0,...Object.values(LG).map(x=>x.no||0));S={...S,...FRESH(),sz:S.sz,mn:S.mn,st:S.st,ct:S.ct,qn:S.qn,qt:S.qt,on:1,ph:'lobby',sid:uid(),no,t0:net.now()};await Promise.all([net.del('act'),net.del('pw'),net.del('mv')]);city(false);W.plaza()}],
-  lobby:()=>['สุ่มทีม',async()=>{const j=shuffle(joined()),n=Math.max(1,Math.min(8,Math.round(j.length/S.sz)));S.n=n;S.tm={};j.forEach((x,i)=>S.tm[x.id]=i%n);S.pos=Array(n).fill(0);S.bon=Array(n).fill(0);S.pay=Array(n).fill(0);S.own={};S.ph='team';sfx.play('go')},!joined().length],
+  lobby:()=>['สุ่มทีม',async()=>{S.no||=1+Math.max(0,...Object.values(LG).map(x=>x.no||0));S.t0||=net.now();const j=shuffle(joined()),n=Math.max(1,Math.min(8,Math.round(j.length/S.sz)));S.n=n;S.tm={};j.forEach((x,i)=>S.tm[x.id]=i%n);S.pos=Array(n).fill(0);S.bon=Array(n).fill(0);S.pay=Array(n).fill(0);S.own={};S.ph='team';sfx.play('go')},!joined().length],
   team:()=>['เริ่มรอบแรก',next],
   roll:()=>['ทอยทุกทีม',roll],
   move:()=>['กำลังเดิน',null,1],
