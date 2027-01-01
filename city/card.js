@@ -12,7 +12,7 @@ export const DECK={
  park:{g:0,t:'ค่าจอดยาน',d:'จ่ายดาวให้ทุกทีม',all:-1},
  rock:{g:0,t:'อุกกาบาตชนสถานี',d:'สถานีของทีมเล็กลง 1 ขั้น',up:-1},
  worm:{g:0,t:'รูหนอน',d:'โดนดูดกลับไปที่ฐานปล่อย',pos:1}};
-const url=n=>new URL('a/card_'+n+'.webp',import.meta.url).href,art=n=>el('img.ci2',{src:url(n),alt:'',draggable:false});
+const url=n=>new URL('a/card_'+n+'.webp',import.meta.url).href+new URL(import.meta.url).search,art=n=>el('img.ci2',{src:url(n),alt:'',draggable:false});
 // fetched a little after the page, so a card never opens without its picture
 setTimeout(()=>['back',...Object.keys(DECK)].forEach(n=>{new Image().src=url(n)}),5000);
 // what the card did, in one short label

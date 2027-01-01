@@ -12,7 +12,7 @@ export function fill(box,...k){const N=k.flat(3).filter(x=>x!=null&&x!==false).m
  while(at){const x=at.nextSibling;at.remove();at=x}}
 export const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
 export const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const url=p=>new URL('a/'+p,import.meta.url).href;
+const url=p=>new URL('a/'+p,import.meta.url).href+new URL(import.meta.url).search;
 export const pic=(b,m='open')=>el('img',{src:url(`p_${b}_${m}.webp`),alt:'',draggable:false,decoding:'sync'});
 // the whole robot: stand, run, float, jump, flag, sit
 export const fig=(b,m='stand')=>el('img.fig',{src:url(`p_${b}_${m}.webp`),alt:'',draggable:false,decoding:'async'});
