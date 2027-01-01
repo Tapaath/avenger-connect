@@ -53,7 +53,7 @@ export async function host(net,{link='',demo=false,onDemo,exit}={}){
   if(c.up){const L=TOPICS.filter(q=>owner(q)===t&&(c.up>0?level(q)<3:level(q)>0));if(L.length){i=L[Math.random()*L.length|0];const l=level(i)+c.up;if(l>0)S.lv['x'+i]=l;else delete S.lv['x'+i];show=()=>{city(true);W.burst(i,40)}}}
   if(c.sh)S.sh['t'+t]=1;if(c.pos){S.pos[t]=0;show=()=>W.setTeams(S.pos.map((_,q)=>q),S.pos)}ev('card',t,{c:c.t,g:gain(id,n),...(i==null?{}:{i}),...(n?{s:n}:{})});return{n,i,show}}
  async function cards(){for(let t=0;t<S.n;t++){if(S.pos[t]!==6)continue;const q=S.r+'.'+t,t0=net.now();tap=0;S.sc={t,q,o:0};await save();draw();sfx.play('go');W.cheer(t,2600);while(!tap&&net.now()-t0<9e3&&!team(t).some(x=>act(x.id).o===q))await wait(120);
-   const id=drawn(t),r=play(t,id);S.fee[t].cd={c:id,n:r.n,...(r.i==null?{}:{i:r.i})};S.sc={t,q,o:1,...S.fee[t].cd};await save();draw();sfx.play('roll');await wait(800);sfx.play(DECK[id].g?'win':'no');r.show();await wait(3700)}S.sc=null}
+   const id=drawn(t),r=play(t,id);S.fee[t].cd={c:id,n:r.n,...(r.i==null?{}:{i:r.i})};S.sc={t,q,o:1,...S.fee[t].cd};await save();draw();sfx.play('card');await wait(800);sfx.play(DECK[id].g?'good':'no');r.show();await wait(3700)}S.sc=null}
  // the galaxy corner: the team loses stars, drifts, and takes no part until the next roll
  async function drift(){stray=S.pos.map((_,t)=>t).filter(t=>S.fee[t].w);if(!stray.length)return;await save();draw();sfx.play('drift');await W.drift(stray,ECON.warp);stray=[]}
  // out of stars: a black hole takes the team and every tile it holds, then the team starts again at the launch base
@@ -67,7 +67,7 @@ export async function host(net,{link='',demo=false,onDemo,exit}={}){
  const toClaim=()=>{S.ph='claim';S.cl=S.pos.map(()=>({n:0,u:0,q:0}));S.hot='|';offers();S.end=net.now()+S.ct*1e3;feed=[];sfx.play('go')};
  const votes=(t,f)=>{const m=team(t),q=tk(f);return[m.filter(x=>act(x.id).b===q).length,m.filter(x=>act(x.id).x===q).length]};
  function claims(){if(S.ph!=='claim'||busy||net.now()>S.end)return;let ch=0;for(let t=0;t<S.n;t++){const f=S.off[t];if(!f||f.i<0)continue;const[y,no]=votes(t,f);
-   if(y>=need(t)){const x='x'+f.i,up=f.k==='up';S.pay[t]-=f.p;if(up){S.lv[x]=S.cl[t].u=f.l;ev('build',t,{i:f.i,s:-f.p,v:f.l})}else{if(f.o>=0&&!lost(S,f.o))S.pay[f.o]+=f.p;S.own[x]=t;S.hot+=f.i+'|';S.cl[t].n++;ev(f.o>=0?'take':'claim',t,{i:f.i,s:-f.p,...(f.o>=0?{o:f.o}:{})})}S.end=Math.max(S.end,net.now()+12e3);feed.unshift({t,i:f.i,o:up?-1:f.o,l:up?f.l:0});feed.length=Math.min(5,feed.length);if(W){W.pay(t,f.i,f.p);setTimeout(()=>{if(up)city(true);else W.setOwner(f.i,t,true)},500);W.cheer(t,2600)}sfx.play(up?'grow':'win');ch=1;offers()}
+   if(y>=need(t)){const x='x'+f.i,up=f.k==='up';S.pay[t]-=f.p;if(up){S.lv[x]=S.cl[t].u=f.l;ev('build',t,{i:f.i,s:-f.p,v:f.l})}else{if(f.o>=0&&!lost(S,f.o))S.pay[f.o]+=f.p;S.own[x]=t;S.hot+=f.i+'|';S.cl[t].n++;ev(f.o>=0?'take':'claim',t,{i:f.i,s:-f.p,...(f.o>=0?{o:f.o}:{})})}S.end=Math.max(S.end,net.now()+12e3);feed.unshift({t,i:f.i,o:up?-1:f.o,l:up?f.l:0});feed.length=Math.min(5,feed.length);if(W){W.pay(t,f.i,f.p);setTimeout(()=>{if(up)city(true);else W.setOwner(f.i,t,true)},500);W.cheer(t,2600)}sfx.play(up?'grow':'claim');ch=1;offers()}
    else if(no>=need(t)&&no>y){S.cl[t].q=1;ch=1;offers()}}
   if(ch){save();draw()}}
  async function charge(){await net.del('pw');pw={};S.did+=S.r+'c';S.ph='game';S.g={k:'charge',st:net.now()+4e3,end:net.now()+19e3};sfx.play('go')}
@@ -150,7 +150,7 @@ export async function host(net,{link='',demo=false,onDemo,exit}={}){
   if(W&&['lobby','end'].includes(S.ph))W.setCrowd(joined().map(x=>({id:x.id,name:x.n,bot:S.ph==='end'&&S.tm[x.id]!=null?S.tm[x.id]:M.bot(x.id)})));
   wall.set(S.on&&S.ph!=='idle'?S.sid:'');side();stage();wall.tall($('stage').hidden);if(dl===people&&$('dlg').open)dl();const[t,f,off]=step[S.ph]();if(W){if(!busy||S.ph==='move'){$('go').textContent=t;$('go').disabled=busy||!!off}}
   if(S.ph==='roll'&&!busy&&joined().length&&joined().filter(x=>S.tm[x.id]!=null).every(x=>act(x.id).roll)&&auto!==k()){auto=k();setTimeout(()=>S.ph==='roll'&&go(roll),900)}}
- let lt=-1,claim0=0;setInterval(()=>{if(!live||!S)return;const c=$('clock'),l=Math.max(0,Math.ceil((S.ph==='game'?S.g?.end:S.end)-net.now())/1e3|0);if(c){c.textContent=l?mmss(l):'หมดเวลา';c.classList.toggle('late',l<11);if(l<6&&l!==lt&&l)sfx.play('tick');lt=l}
+ let lt=-1,claim0=0;setInterval(()=>{if(!live||!S)return;const c=$('clock'),l=Math.max(0,Math.ceil((S.ph==='game'?S.g?.end:S.end)-net.now())/1e3|0);if(c){c.textContent=l?mmss(l):'หมดเวลา';c.classList.toggle('late',l<11);if(l<6&&l!==lt&&l)sfx.play('tick',l);lt=l}
   if(S.ph==='claim'&&!busy){claims();const open=S.off.some(f=>f&&f.i>=0),n=net.now();if(open)claim0=n;if(n>S.end+400||!open&&n-claim0>3200)go(step.claim()[1])}
   if(S.ph==='write'&&!l&&!busy)$('go').disabled=!joined().some(x=>act(x.id).cid);
   if(S.ph==='game'&&!busy){if(S.g.k==='charge'){const n=net.now(),h=$('rh');if(h)h.textContent=n<S.g.st?`อีก ${Math.ceil((S.g.st-n)/1e3)}`:n<S.g.end?`เขย่า! ${Math.ceil((S.g.end-n)/1e3)}`:'หมดเวลา';const gs=gscore(),mx=Math.max(70,...gs);gs.forEach((v,t)=>{const e=$('ln'+t);if(e)e.style.bottom=v/mx*62+'%'});if(n>S.g.end+700)go(async()=>endGame())}

@@ -26,12 +26,4 @@ export const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,
 export const shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 export const ago=(t,now)=>{const d=(now-t)/864e5;return d<.04?'เมื่อสักครู่':d<1?'วันนี้':d<2?'เมื่อวาน':d<30?`${d|0} วันก่อน`:`${d/30|0} เดือนก่อน`};
 export const note=t=>{document.querySelector('.note')?.remove();const n=el('p.note',{role:'status'},t);document.body.append(n);setTimeout(()=>n.remove(),3600)};
-// tiny sound effects, made on the fly
-let ax,on=mem.get('ac-mute')!=='1';
-export const sfx={get on(){return on},toggle(){on=!on;mem.set('ac-mute',on?'0':'1');return on},start(){try{ax??=new(self.AudioContext||self.webkitAudioContext)();ax.resume()}catch(e){}},
- play(k,n=0){if(!on||!ax||ax.state!=='running')return;const t=ax.currentTime,b=(f,at,d,ty='sine',v=.09,f2)=>{const o=ax.createOscillator(),g=ax.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+at+d);g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(v,t+at+.012);g.gain.exponentialRampToValueAtTime(.0006,t+at+d);o.connect(g).connect(ax.destination);o.start(t+at);o.stop(t+at+d+.03)};
-  const P=[523,587,659,784,880,1047,1175,1319,1568,1760,2093,2349];
-  if(k==='hop')b(P[n%12],0,.13,'triangle',.07);if(k==='land'){b(784,0,.12,'triangle');b(1175,.08,.2,'triangle')}if(k==='join'){b(660,0,.1,'sine',.06);b(990,.07,.14,'sine',.06)}
-  if(k==='roll')for(let i=0;i<14;i++)b(180+Math.random()*260,i*.085,.05,'square',.025);if(k==='ding'){b(1047,0,.35,'triangle',.1);b(1568,.06,.4,'sine',.07)}
-  if(k==='pop')b(420,0,.12,'sine',.08,900);if(k==='grow')[523,659,784,1047].forEach((f,i)=>b(f,i*.08,.28,'triangle',.09));if(k==='win')[523,523,523,698,880,784,880,1047].forEach((f,i)=>b(f,[0,.13,.26,.39,.62,.85,.98,1.11][i],i===7?.7:.22,'triangle',.1));
-  if(k==='hole'){b(520,0,1.5,'sawtooth',.045,38);b(260,.05,1.6,'sine',.12,30);b(90,1.5,.5,'triangle',.12,40)}if(k==='drift')[0,.18,.36,.54,.72,.9].forEach((at,i)=>b(740-i*70,at,.34,'sine',.07,520-i*60));if(k==='tick')b(1200,0,.05,'square',.03);if(k==='go')[659,784,988].forEach((f,i)=>b(f,i*.07,.18,'triangle',.08));if(k==='no')b(220,0,.3,'sawtooth',.05,130)}};
+export {sfx} from './sfx.js';

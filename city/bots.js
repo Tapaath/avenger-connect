@@ -1,5 +1,5 @@
 /* the eight robots: real 3D models, one draw call per kind. Joints come from rig.js, eyes and light are worked out for every pixel */
-import * as T from './vendor-three.js';import {soul,live,BN} from './rig.js';
+import * as T from './vendor-three.js';import {soul,live,BN} from './rig.js';import {ENV,TRI,LIT} from './look.js';
 export function readBots(buf){const d=new DataView(buf),n=d.getUint32(0,true),H=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n))),o=4+n,D=T.MeshoptDecoder;
  return H.map(h=>{const V=new Uint8Array(h.n*20),I=new Uint32Array(h.t),I2=new Uint32Array(h.t2),sl=r=>new Uint8Array(buf,o+r[0],r[1]);D.decodeGltfBuffer(V,h.n,20,sl(h.v),'ATTRIBUTES');D.decodeGltfBuffer(new Uint8Array(I.buffer),h.t,4,sl(h.i),'TRIANGLES');D.decodeGltfBuffer(new Uint8Array(I2.buffer),h.t2,4,sl(h.i2),'TRIANGLES');
   let I3=null;if(h.i3){I3=new Uint32Array(h.t3);D.decodeGltfBuffer(new Uint8Array(I3.buffer),h.t3,4,sl(h.i3),'TRIANGLES')}
@@ -8,7 +8,7 @@ export function readBots(buf){const d=new DataView(buf),n=d.getUint32(0,true),H=
 const VS=`attribute vec4 nq,bw,iE,iS;uniform sampler2D bt;varying vec2 u;varying vec3 n,w,o;flat varying vec4 e,s;flat varying int mt;
 void main(){int r=int(iS.w+.5);mat3x4 A,B;for(int k=0;k<3;k++){A[k]=texelFetch(bt,ivec2(int(bw.x+.5)*3+k,r),0);B[k]=texelFetch(bt,ivec2(int(bw.y+.5)*3+k,r),0);}
 float t=bw.z/255.;vec4 p=vec4(position,1.);vec3 a=p*A,b=p*B;w=mix(a,b,t);n=mix(nq.xyz*mat3(A[0].xyz,A[1].xyz,A[2].xyz),nq.xyz*mat3(B[0].xyz,B[1].xyz,B[2].xyz),t);u=uv;o=position;e=iE;s=iS;mt=int(bw.w+.5);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}`;
-const FS=`uniform sampler2D map;uniform vec3 tc,dk,kd,rd,cr,cu;uniform vec4 ey,bx,vb;uniform sampler2D vt;varying vec2 u;varying vec3 n,w,o;flat varying vec4 e,s;flat varying int mt;
+const FS=`${ENV}uniform sampler2D map;uniform vec3 tc,dk,kd,rd,cr,cu;uniform vec4 ey,bx,vb;uniform sampler2D vt;varying vec2 u;varying vec3 n,w,o;flat varying vec4 e,s;flat varying int mt;
 float el(vec2 p,vec2 r){float k=length(p/r),l=length(p/(r*r));return k*(k-1.)/max(l,1e-4);}
 float seg(vec2 p,vec2 a,vec2 b){vec2 q=p-a,d=b-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
 float eye(vec2 p,float sd,vec2 r,int m,float op){p.x*=sd;
@@ -44,6 +44,7 @@ void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);if(dot(N,V)<-.2)N=
  // glossy shell: a wide window of light, a small bright one, and the sky at the edge
  float q=dot(R,kd),bxl=smoothstep(.90,.955,q)*.34+smoothstep(.983,.991,q)*.6+pow(max(q,0.),9.)*.10;vec2 sb=vec2(dot(R,cr),dot(R,cu));bxl+=smoothstep(.10,.02,abs(sb.x-.74))*smoothstep(.5,.2,abs(sb.y-.1))*.16;
  k+=vec3(1.,.98,.96)*bxl*gl+mix(vec3(.5,.45,.95),vec3(.72,.92,1.),h)*F*.26*gl;
+ k+=env(R,gl>.5?1.2:4.)*(.045+.42*F)*gl;k*=mix(vec3(.90,.88,.96),vec3(1.),smoothstep(-.9,.2,N.y));
  k=mix(k,wn+vec3(1.)*bxl*.25+tc*F*.1,lit);
  if(mt==2){float z=smoothstep(.2,.95,nv);k=mix(mix(tc,vec3(1.),.45),vec3(1.06),z)+tc*.15*F;}
  if(mg>0.){float nv=max(dot(N0,V),0.),F=pow(1.-nv,3.),q=dot(reflect(-V,N0),kd);vec2 p=p2;float d2=df(p2);vec2 m=(p-bx.xy)/(bx.zw-bx.xy);vec3 b=mix(dk*.45,tc*.12+dk*.5,smoothstep(.15,1.05,m.y));float cv=m.y-.34-.5*m.x+.28*m.x*m.x;b=mix(b,tc*.3+vec3(.03,.022,.05),smoothstep(-.006,.006,cv)*.6*smoothstep(0.,.4,m.y));b+=vec3(.9,.95,1.)*(smoothstep(.93,.97,q)*.16+F*.2)+tc*pow(max(dot(N,rd),0.),4.)*.3;
@@ -52,15 +53,21 @@ void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);if(dot(N,V)<-.2)N=
  k+=s.z;k=mix(k,1.-exp(-k*1.9),smoothstep(.82,1.3,max(k.r,max(k.g,k.b)))*.35);gl_FragColor=vec4(min(k,vec3(1.)),1.);
 #include <colorspace_fragment>
 }`;
+const FU=`${ENV}${TRI}${LIT}uniform mat4 modelMatrix;uniform sampler2D map,hull;uniform vec3 kd,rd,tc;varying vec2 u;varying vec3 n,w,o,q0;flat varying int mt;
+void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w),k;if(mt==2){float z=smoothstep(.1,.9,max(dot(N,V),0.));k=mix(mix(tc,vec3(1.),.35),vec3(1.05),z*z)+tc*.2;}
+else{vec4 m=texture2D(map,u);float me=clamp((1.-m.a)*2.,0.,1.);vec3 dh;float pl=tri(hull,o*.62+.13,normalize(q0),dh).x;N=normalize(N+mat3(modelMatrix)*dh/length(modelMatrix[0].xyz)*.42);k=lit(m.rgb*(.84+.52*pl),me*.75,.20+(1.-pl)*.18,N,V,kd,rd);k=mix(k,1.-exp(-k*1.9),smoothstep(.8,1.3,max(k.r,max(k.g,k.b)))*.4);}
+gl_FragColor=vec4(min(k,vec3(1.)),1.);
+#include <colorspace_fragment>
+}`;
 // how far every spot is from the edge of the face glass
 const outline=L=>{const N=112,d=new Uint16Array(N*N).fill(T.DataUtils.toHalfFloat(1));let x0=0,y0=0,w=1,h=1;if(L){const X=L.map(p=>p[0]),Y=L.map(p=>p[1]),m=.05;x0=Math.min(...X)-m;y0=Math.min(...Y)-m;w=Math.max(...X)+m-x0;h=Math.max(...Y)+m-y0;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=x0+(i+.5)/N*w,y=y0+(j+.5)/N*h;let b=9,s=1;for(let k=0,q=L.length-1;k<L.length;q=k++){const ax=L[q][0],ay=L[q][1],ex=L[k][0]-ax,ey=L[k][1]-ay,px=x-ax,py=y-ay,t=Math.min(1,Math.max(0,(px*ex+py*ey)/(ex*ex+ey*ey||1e-9))),u=px-ex*t,v=py-ey*t;b=Math.min(b,u*u+v*v);if((ay>y)!==(L[k][1]>y)&&x<ex*(y-ay)/ey+ax)s=-s}d[j*N+i]=T.DataUtils.toHalfFloat(s*Math.sqrt(b))}}
  const t=new T.DataTexture(d,N,N,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return{vt:{value:t},vb:{value:new T.Vector4(x0,y0,w,h)}}};
 export const MOOD={open:0,happy:1,wow:2,love:3,dizzy:4};
 /* scene, the numbers from readBots, the picture, room for so many robots */
-export function makeCrew(scene,bots,map,max){
+export function makeCrew(scene,bots,map,max,RE){
  const W=BN*3,bt=new T.DataTexture(new Float32Array(W*max*4),W,max,T.RGBAFormat,T.FloatType);bt.needsUpdate=true;
- const lin=c=>new T.Color().setRGB(...c.map(x=>Math.min(1,x)),T.SRGBColorSpace),all={bt:{value:bt},map:{value:map},kd:{value:new T.Vector3()},rd:{value:new T.Vector3()},cr:{value:new T.Vector3()},cu:{value:new T.Vector3()}};
+ const lin=c=>new T.Color().setRGB(...c.map(x=>Math.min(1,x)),T.SRGBColorSpace),all={envM:RE.envM,bt:{value:bt},map:{value:map},kd:{value:new T.Vector3()},rd:{value:new T.Vector3()},cr:{value:new T.Vector3()},cu:{value:new T.Vector3()}};
  const sets=bots.map((b,i)=>{const at=(a,n,norm)=>new T.BufferAttribute(a,n,norm),P=at(b.p,3),Q=at(b.q,4),U=at(b.u,2,true),Bw=at(b.b,4),mat=new T.ShaderMaterial({side:T.DoubleSide,uniforms:{...all,tc:{value:lin(b.col.team)},dk:{value:lin(b.col.dark)},ey:{value:new T.Vector4(...b.face.eyes)},bx:{value:new T.Vector4(...b.face.box)},...outline(b.face.line)},vertexShader:VS,fragmentShader:FS});
   const iE=new T.InstancedBufferAttribute(new Float32Array(max*4),4),iS=new T.InstancedBufferAttribute(new Float32Array(max*4),4);iE.setUsage(T.DynamicDrawUsage);iS.setUsage(T.DynamicDrawUsage);
   return[b.I,b.I2].map(I=>{const g=new T.InstancedBufferGeometry();g.setAttribute('position',P);g.setAttribute('nq',Q);g.setAttribute('uv',U);g.setAttribute('bw',Bw);g.setAttribute('iE',iE);g.setAttribute('iS',iS);g.setIndex(at(I,1));g.instanceCount=0;const m=new T.Mesh(g,mat);m.frustumCulled=false;m.visible=false;scene.add(m);return{m,g,iE,iS}})});
@@ -73,14 +80,14 @@ export function makeCrew(scene,bots,map,max){
    if(i)bt.needsUpdate=true;sets.forEach((S,b)=>{const q=S[far?1:0],z=S[far?0:1];q.g.instanceCount=c[b];q.m.visible=c[b]>0;z.m.visible=false;if(c[b])S[0].iE.needsUpdate=S[0].iS.needsUpdate=true});return i}}}
 
 /* ---- buildings: the same look without joints. Parts marked 1 turn slowly round the middle; the colour of the team is mixed in where the picture asks for it */
-const VB=`attribute vec4 nq,bw;uniform float t;varying vec2 u;varying vec3 n,w,o;flat varying vec4 e,s;flat varying int mt;
-void main(){vec3 p=position,q=nq.xyz;if(bw.x>.5){float a=t*.55,c=cos(a),d=sin(a);p.xz=mat2(c,-d,d,c)*p.xz;q.xz=mat2(c,-d,d,c)*q.xz;}vec4 W=modelMatrix*vec4(p,1.);w=W.xyz;n=mat3(modelMatrix)*q;u=uv;o=position;e=vec4(1.,0.,0.,0.);s=vec4(0.);mt=int(bw.w+.5);gl_Position=projectionMatrix*viewMatrix*W;}`;
-const FG=`uniform vec3 kd,rd,cr,cu,tc;varying vec3 n,w;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);if(!gl_FrontFacing)N=-N;float nv=max(dot(N,V),0.),F=pow(1.-nv,2.6);vec3 R=reflect(-V,N);float q=dot(R,kd),g=smoothstep(.90,.955,q)*.42+smoothstep(.983,.991,q)*.6;float x=dot(R,cr),y=dot(R,cu);g+=smoothstep(.07,.03,abs(x+.62))*smoothstep(.55,.2,abs(y-.15))*.34;if(!gl_FrontFacing)g*=.25;vec3 c=mix(vec3(.35,.78,1.),vec3(.85,.97,1.),F);float a=clamp(.07+F*.62,0.,1.);gl_FragColor=vec4((c*a+vec3(g))/max(a+g,1e-3),clamp(a+g,0.,1.));
+const VB=`attribute vec4 nq,bw;uniform float t;varying vec2 u;varying vec3 n,w,o,q0;flat varying vec4 e,s;flat varying int mt;
+void main(){vec3 p=position,q=nq.xyz;if(bw.x>.5){float a=t*.55,c=cos(a),d=sin(a);p.xz=mat2(c,-d,d,c)*p.xz;q.xz=mat2(c,-d,d,c)*q.xz;}vec4 W=modelMatrix*vec4(p,1.);w=W.xyz;n=mat3(modelMatrix)*q;q0=q;u=uv;o=position;e=vec4(1.,0.,0.,0.);s=vec4(0.);mt=int(bw.w+.5);gl_Position=projectionMatrix*viewMatrix*W;}`;
+const FG=`${ENV}uniform vec3 kd,rd,cr,cu,tc;uniform vec4 gt;varying vec3 n,w;void main(){vec3 N=normalize(n),V=normalize(cameraPosition-w);if(!gl_FrontFacing)N=-N;float nv=max(dot(N,V),0.),F=pow(1.-nv,2.6);vec3 R=reflect(-V,N);float q=dot(R,kd),g=smoothstep(.90,.955,q)*.42+smoothstep(.983,.991,q)*.6;float x=dot(R,cr),y=dot(R,cu);g+=smoothstep(.07,.03,abs(x+.62))*smoothstep(.55,.2,abs(y-.15))*.34;if(!gl_FrontFacing)g*=.25;vec3 c=mix(gt.rgb,vec3(.85,.97,1.),F)+env(R,.6)*(.12+.3*F);float a=clamp(gt.a+F*.62,0.,1.);gl_FragColor=vec4((c*a+vec3(g))/max(a+g,1e-3),clamp(a+g,0.,1.));
 #include <colorspace_fragment>
 }`;
-export function makeTown(list,map,clock){const cam_={kd:{value:new T.Vector3()},rd:{value:new T.Vector3()},cr:{value:new T.Vector3()},cu:{value:new T.Vector3()}},v=new T.Vector3(),blank=outline(null),geo={},mats={},one=new T.Vector4(0,0,1,1);
+export function makeTown(list,map,clock,RE,o={}){const cam_={envM:RE.envM,hull:RE.hull,gt:{value:new T.Vector4(...(o.glass||[.35,.78,1.,.07]))},kd:{value:new T.Vector3()},rd:{value:new T.Vector3()},cr:{value:new T.Vector3()},cu:{value:new T.Vector3()}},v=new T.Vector3(),blank=outline(null),geo={},mats={},one=new T.Vector4(0,0,1,1);
  const glass=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,uniforms:{...cam_,t:clock,tc:{value:new T.Color('#fff')}},vertexShader:VB,fragmentShader:FG});
  for(const b of list){const A=(a,n,z)=>new T.BufferAttribute(a,n,z),at={position:A(b.p,3),nq:A(Float32Array.from(b.q,x=>x/127),4),uv:A(b.u,2,true),bw:A(b.b,4)},mk=I=>{if(!I)return null;const g=new T.BufferGeometry();for(const k in at)g.setAttribute(k,at[k]);g.setIndex(A(I,1));g.computeBoundingSphere();return g};geo[b.name]=[mk(b.I),mk(b.I2),mk(b.I3)]}
- const mat=c=>mats[c]??=new T.ShaderMaterial({defines:{TEAM:1},uniforms:{...cam_,t:clock,map:{value:map},tc:{value:new T.Color(c)},dk:{value:new T.Color('#2a1244')},ey:{value:one},bx:{value:one},...blank},vertexShader:VB,fragmentShader:FS});
+ const mat=c=>mats[c]??=new T.ShaderMaterial({defines:{TEAM:1},uniforms:{...cam_,t:clock,map:{value:map},tc:{value:new T.Color(c)},dk:{value:new T.Color('#2a1244')},ey:{value:one},bx:{value:one},...blank},vertexShader:VB,fragmentShader:o.metal?FU:FS});
  return{mat,make(name,c='#8f86c9'){const g=new T.Group(),[a,b,d]=geo[name],l=new T.LOD();l.addLevel(new T.Mesh(a,mat(c)),0);l.addLevel(new T.Mesh(b,mat(c)),15.5);g.add(l);if(d){const m=new T.Mesh(d,glass);m.renderOrder=3;g.add(m)}g.town=1;return g},paint(g,c){g.traverse(x=>{if(x.isMesh&&x.material!==glass)x.material=mat(c)})},
  light(cam){const r=cam_.cr.value.setFromMatrixColumn(cam.matrixWorld,0),u=cam_.cu.value.setFromMatrixColumn(cam.matrixWorld,1);v.setFromMatrixColumn(cam.matrixWorld,2);cam_.kd.value.set(0,0,0).addScaledVector(r,-.46).addScaledVector(u,.66).addScaledVector(v,.6).normalize();cam_.rd.value.set(0,.25,0).addScaledVector(r,.75).addScaledVector(u,.3).addScaledVector(v,-.55).normalize()}}}
