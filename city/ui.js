@@ -14,7 +14,7 @@ export const mmss=s=>`${s/60|0}:${String(s%60).padStart(2,'0')}`;
 export const mem={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const url=p=>new URL('a/'+p,import.meta.url).href;
 export const pic=(b,m='open')=>el('img',{src:url(`p_${b}_${m}.webp`),alt:'',draggable:false,decoding:'sync'});
-// the whole astronaut: stand, run, float, jump, flag, sit
+// the whole robot: stand, run, float, jump, flag, sit
 export const fig=(b,m='stand')=>el('img.fig',{src:url(`p_${b}_${m}.webp`),alt:'',draggable:false,decoding:'async'});
 // keep every portrait ready, so changing a face never shows an empty picture
 export const preload=names=>preload.k=names.flatMap(b=>['open','happy'].map(m=>{const i=new Image();i.src=url(`p_${b}_${m}.webp`);i.decode?.().catch(()=>{});return i}));
