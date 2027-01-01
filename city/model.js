@@ -15,8 +15,8 @@ export function store(net,on){const M={cases:{},want:{},used:{},roster:{},people
   spare(k){const P=M.points(),A=TOPICS.filter(i=>awake(i,k)),m=Math.min(...A.map(i=>P[i].n)),L=A.filter(i=>P[i].n===m);return L[Math.random()*L.length|0]},
   tname:t=>M.tn?.[t]||'ทีม'+BOTS[t][1],
   name:p=>M.roster[p]||'เพื่อนร่วมทีม',bot:p=>M.people[p]?.bot??0})}
-export const FRESH=()=>({on:0,ph:'idle',r:0,sid:'',tm:{},n:0,pos:[],d:[],end:0,si:0,so:[],bon:[],win:[],g:null,no:0,t0:0,own:{},pay:[],off:[],fee:[],cl:[],hot:'|',x:1,k:5,did:'',sh:{},dk:'',sc:null,z:{},lv:{},en:0,ct:45,sz:5,mn:4,st:60,qn:5,qt:15});
-export const norm=v=>{const o={...FRESH(),...(v||{})};for(const k of['pos','d','so','bon','win','pay','off','fee','cl'])o[k]=Array.isArray(o[k])?o[k]:Object.values(o[k]||{});o.tm=o.tm||{};o.own=o.own||{};o.z=o.z||{};o.lv=o.lv||{};o.did=String(o.did||'');o.sh=o.sh||{};return o};
+export const FRESH=()=>({on:0,ph:'idle',r:0,sid:'',tm:{},n:0,pos:[],d:[],end:0,si:0,so:[],bon:[],win:[],g:null,no:0,t0:0,own:{},pay:[],off:[],fee:[],cl:[],hot:'|',x:1,k:5,did:'',sh:{},dk:'',sc:null,z:{},lv:{},in:{},en:0,ct:45,sz:5,mn:4,st:60,qn:5,qt:15});
+export const norm=v=>{const o={...FRESH(),...(v||{})};for(const k of['pos','d','so','bon','win','pay','off','fee','cl'])o[k]=Array.isArray(o[k])?o[k]:Object.values(o[k]||{});o.tm=o.tm||{};o.own=o.own||{};o.z=o.z||{};o.lv=o.lv||{};o.in=o.in||{};o.did=String(o.did||'');o.sh=o.sh||{};return o};
 // lost in the galaxy: the team stops everything until the next roll. quiet: it stands on a corner (launch base or a mini game), so no story this round
 export const lost=(S,t)=>S.ph!=='roll'&&!!S.fee[t]?.w,quiet=(S,t)=>S.ph!=='roll'&&S.pos[t]%6===0;
 // how many teams: as close as possible to the wished size, never a team of one, never more teams than robots
